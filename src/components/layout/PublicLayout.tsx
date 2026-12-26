@@ -145,11 +145,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <ChayanWordmark />
             </Link>
 
-            {/* Primary nav with spread spacing & convex bulged-out sliding pill (visible md+) */}
+            {/* Primary nav with spread spacing & convex bulged-out sliding pill (visible lg+) */}
             <nav
               aria-label="Primary"
               onMouseLeave={() => setHoveredNav(null)}
-              className="hidden md:flex items-center gap-1 lg:gap-4 xl:gap-7 2xl:gap-10"
+              className="hidden lg:flex items-center lg:gap-1 xl:gap-7 2xl:gap-10"
             >
               {PUBLIC_LINKS.map((link) => {
                 const isHash = link.href.startsWith('/#');
@@ -172,7 +172,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     animate={{ scale: showPill ? 1.04 : 1 }}
                     whileTap={{ scale: 0.96 }}
                     transition={CHAYAN_NAV_SPRING}
-                    className={`relative px-3.5 lg:px-5 xl:px-6 py-2.5 rounded-full text-[14px] lg:text-[15.5px] xl:text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-300 ${
+                    className={`relative px-3 xl:px-6 py-2.5 rounded-full text-[14px] xl:text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-300 ${
                       isHighlighted
                         ? 'text-[var(--text-primary)]'
                         : 'text-[var(--text-muted)]'
@@ -215,7 +215,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 aria-expanded={menuOpen}
-                className="md:hidden btn-tactile inline-flex items-center justify-center min-h-9 min-w-9 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+                className="lg:hidden btn-tactile inline-flex items-center justify-center min-h-9 min-w-9 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
               >
                 {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
@@ -230,7 +230,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease: CHAYAN_EASE }}
-                className="md:hidden border-t border-[var(--border-subtle)] py-3 space-y-1"
+                className="lg:hidden border-t border-[var(--border-subtle)] py-3 space-y-1"
               >
                 {PUBLIC_LINKS.map((link) => (
                   <button
