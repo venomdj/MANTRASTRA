@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             end={item.end}
             onClick={onSelect}
             title={isCollapsed ? item.label : undefined}
-            className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-colors min-h-[42px] whitespace-nowrap ${
+            className={`group relative flex items-center gap-3 px-3 py-2 rounded-[10px] text-sm font-medium transition-colors min-h-10 whitespace-nowrap ${
               active
                 ? 'text-[var(--sidebar-active-ink)]'
                 : 'text-[var(--sidebar-muted)] hover:text-[var(--sidebar-ink)] hover:bg-[var(--sidebar-active)]/55'
@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               />
             ) : null}
             <Icon
-              className="relative z-10 w-[18px] h-[18px] shrink-0 transition-transform duration-150 group-hover:translate-x-[1px]"
+              className="relative z-10 w-4 h-4 shrink-0"
               aria-hidden="true"
             />
             {!isCollapsed ? (
@@ -163,7 +163,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] text-[var(--sidebar-ink)] sticky top-0 h-screen transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] no-print ${
-          collapsed ? 'w-[74px]' : 'w-[252px]'
+          collapsed ? 'w-[72px]' : 'w-[256px]'
         }`}
       >
         <div className="h-16 px-4 border-b border-[var(--sidebar-border)] flex items-center justify-between gap-2">
@@ -251,7 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ duration: 0.24, ease: CHAYAN_EASE }}
-              className="w-[276px] max-w-[84vw] h-full flex flex-col bg-[var(--sidebar-bg)] text-[var(--sidebar-ink)] border-r border-[var(--sidebar-border)] shadow-2xl"
+              className="w-[280px] max-w-[84vw] h-full flex flex-col bg-[var(--sidebar-bg)] text-[var(--sidebar-ink)] border-r border-[var(--sidebar-border)] shadow-2xl"
             >
               <div className="h-16 px-4 border-b border-[var(--sidebar-border)] flex items-center justify-between">
                 <div>
@@ -301,12 +301,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden btn-tactile inline-flex items-center justify-center min-h-[38px] min-w-[38px] rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer shrink-0"
+              className="lg:hidden btn-tactile inline-flex items-center justify-center min-h-9 min-w-9 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <p className="text-[11px] font-mono text-[var(--ink-muted)] truncate hidden sm:block tracking-tight">
+              <p className="text-[11px] font-mono text-[var(--ink-muted)] truncate hidden sm:block">
                 {ROLE_LABELS[role]}
               </p>
               <p className="text-sm font-semibold text-[var(--ink)] truncate">
@@ -319,11 +319,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to={`/${role}/notifications`}
               aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
-              className="btn-tactile relative inline-flex items-center justify-center min-h-[38px] min-w-[38px] rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)]"
+              className="btn-tactile relative inline-flex items-center justify-center min-h-9 min-w-9 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)]"
             >
               <Bell className="w-4 h-4" aria-hidden="true" />
               {unreadCount > 0 ? (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold flex items-center justify-center tabular-nums">
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold flex items-center justify-center tabular-nums">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               ) : null}
@@ -331,7 +331,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ThemeToggleButton compact />
             <Link
               to={`/${role}/settings`}
-              className="btn-tactile hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)] min-h-[38px] text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap"
+              className="btn-tactile hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)] min-h-9 text-xs font-medium text-[var(--text-primary)] whitespace-nowrap"
             >
               {role === 'admin' ? (
                 <ShieldCheck className="w-4 h-4 text-[var(--ink-muted)]" aria-hidden="true" />

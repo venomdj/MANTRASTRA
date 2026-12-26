@@ -33,7 +33,7 @@ export function ChayanWordmark({ inverted = false, compact = false, className = 
       </svg>
       {!compact ? (
         <span
-          className={`text-[15px] font-semibold tracking-[0.18em] leading-none ${
+          className={`text-[15px] font-semibold tracking-[0.10em] leading-none ${
             inverted ? 'text-[var(--sidebar-ink)]' : 'text-[var(--ink)]'
           }`}
         >

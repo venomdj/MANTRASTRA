@@ -12,7 +12,6 @@ import {
 import {
   CHAYAN_EASE,
   MaskedReveal,
-  ParallaxSurface,
   RankedBarRow,
   Reveal,
   StaggerGroup,
@@ -40,24 +39,20 @@ export function HomePage() {
 
   return (
     <PublicLayout>
-      {/* 1. Hero — Editorial display headline with masked reveal + live interactive preview */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="hero-ambient-grid pointer-events-none absolute inset-0 opacity-80"
-        />
-        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+      {/* 1. Hero — Editorial headline beside live interactive eligibility preview */}
+      <section className="relative">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
-              <h1 className="text-[40px] sm:text-[54px] lg:text-[62px] font-bold tracking-[-0.042em] leading-[1.03] text-[var(--text-primary)]">
+              <h1 className="text-[40px] sm:text-[52px] lg:text-[60px] font-semibold tracking-[-0.03em] leading-[1.04] text-[var(--text-primary)]">
                 <MaskedReveal delay={0.02}>Campus placements,</MaskedReveal>
-                <MaskedReveal delay={0.1}>structured for clarity.</MaskedReveal>
+                <MaskedReveal delay={0.1}>structured for clarity</MaskedReveal>
               </h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.16, ease: CHAYAN_EASE }}
+                transition={{ duration: 0.45, delay: 0.14, ease: CHAYAN_EASE }}
                 className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-[52ch]"
               >
                 Discover every drive you qualify for, see exactly why any rule failed, prepare with a transparent readiness score, and coordinate campus rounds in one workspace for MMMUT.
@@ -66,7 +61,7 @@ export function HomePage() {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.44, delay: 0.24, ease: CHAYAN_EASE }}
+                transition={{ duration: 0.4, delay: 0.22, ease: CHAYAN_EASE }}
                 className="flex flex-wrap items-center gap-3 pt-1"
               >
                 <Button size="lg" variant="primary" onClick={() => navigate('/signup')}>
@@ -83,18 +78,9 @@ export function HomePage() {
                   Explore live demo
                 </Button>
               </motion.div>
-
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: 0.34, ease: CHAYAN_EASE }}
-                className="text-sm text-[var(--text-muted)]"
-              >
-                Madan Mohan Malaviya University of Technology — portals for students, companies, and the T&amp;P team.
-              </motion.p>
             </div>
 
-            <ParallaxSurface offset={16} className="lg:col-span-6">
+            <div className="lg:col-span-6">
               <motion.div
                 initial={{ opacity: 0, y: 20, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -183,7 +169,7 @@ export function HomePage() {
 
                   <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-[var(--text-muted)]">
-                      Same four-condition rule runs across all three portals.
+                      Same four-condition rule runs across all three portals
                     </span>
                     <Button
                       size="sm"
@@ -199,7 +185,7 @@ export function HomePage() {
                   </div>
                 </div>
               </motion.div>
-            </ParallaxSurface>
+            </div>
           </div>
         </div>
       </section>
@@ -268,7 +254,6 @@ export function HomePage() {
                 title: 'Student',
                 summary:
                   'Maintain your academic profile, check every eligible and ineligible drive with exact reasons, apply once, track round updates, complete Readiness Quest milestones, and read moderated interview experiences.',
-                tags: ['Eligibility checks', 'Readiness Quest', 'Tracker'],
                 primary: 'Student sign up',
                 primaryTo: '/signup?role=student',
                 demoLabel: 'Preview Student',
@@ -278,7 +263,6 @@ export function HomePage() {
                 title: 'Company',
                 summary:
                   'Register your organisation for T&P verification, submit structured drive requests for review, inspect applicants restricted to your own drives, and share shortlist recommendations pending official confirmation.',
-                tags: ['Drive requests', 'Scoped applicants', 'Feedback'],
                 primary: 'Company sign up',
                 primaryTo: '/signup?role=company',
                 demoLabel: 'Preview Company',
@@ -288,7 +272,6 @@ export function HomePage() {
                 title: 'Admin / T&P',
                 summary:
                   'Provisioned access only. Verify companies, approve and publish drives, inspect eligibility previews, export applicant shortlists as CSV, confirm round results, moderate experiences, and monitor analytics.',
-                tags: ['CSV shortlists', 'Approvals', 'Automation log'],
                 primary: 'Admin log in',
                 primaryTo: '/login?role=admin',
                 demoLabel: 'Preview Admin',
@@ -298,20 +281,10 @@ export function HomePage() {
                 key={entry.role}
                 className="neu-panel neu-interactive rounded-[16px] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start lg:items-center"
               >
-                <div className="lg:col-span-3 space-y-2.5">
+                <div className="lg:col-span-3">
                   <h3 className="text-xl font-semibold text-[var(--text-primary)] tracking-[-0.02em]">
                     {entry.title}
                   </h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {entry.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="chip-spring inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)] cursor-default"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
                 </div>
                 <p className="lg:col-span-5 text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
                   {entry.summary}
@@ -435,7 +408,7 @@ export function HomePage() {
                     <p className="text-xs text-[var(--text-muted)]">
                       Sample breakdown for {previewStudent.name}
                     </p>
-                    <p className="text-3xl font-bold text-[var(--text-primary)] tabular-nums tracking-[-0.035em] mt-0.5">
+                    <p className="text-3xl font-semibold text-[var(--text-primary)] tabular-nums tracking-[-0.025em] mt-0.5">
                       {Math.round(previewReadiness.total)} / 100
                     </p>
                   </div>
@@ -588,8 +561,8 @@ export function HomePage() {
         <Reveal>
           <div className="neu-panel rounded-[24px] p-8 sm:p-12 lg:p-14 bg-[var(--bg-surface-muted)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-xl space-y-3">
-              <h2 className="text-2xl sm:text-[38px] font-bold text-[var(--text-primary)] tracking-[-0.035em] leading-[1.08]">
-                Explore CHAYAN across all three portals.
+              <h2 className="text-2xl sm:text-[36px] font-semibold text-[var(--text-primary)] tracking-[-0.025em] leading-[1.1]">
+                Explore CHAYAN across all three portals
               </h2>
               <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
                 Create a demo student or company profile, or enter any role preview directly. Admin / T&amp;P access is provisioned by the university.

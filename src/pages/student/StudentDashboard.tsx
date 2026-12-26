@@ -107,7 +107,7 @@ export function StudentDashboard() {
     missingFields.length > 0
       ? {
           title: 'Complete your placement profile',
-          detail: `Missing: ${missingFields.join(', ')}. Required to calculate exact drive eligibility and unlock the one-time 50 XP reward.`,
+          detail: `Missing: ${missingFields.join(', ')}. Required to calculate exact drive eligibility and earn the one-time 50 XP reward.`,
           cta: 'Edit profile',
           to: '/student/profile',
         }
@@ -128,7 +128,7 @@ export function StudentDashboard() {
   return (
     <AppShell>
       <PageHeader
-        title={`Welcome, ${currentUser.name.split(' ')[0]}`}
+        title="Overview"
         description={`${currentUser.branch || 'Branch not set'} · ${currentUser.year ? `Year ${currentUser.year}` : 'Year not set'} · Roll ${currentUser.roll_no || 'Not set'}`}
         meta={<DemoBadge />}
         actions={

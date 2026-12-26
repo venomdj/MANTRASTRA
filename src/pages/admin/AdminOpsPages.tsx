@@ -403,10 +403,10 @@ export function AdminAnalyticsPage() {
         meta={<DemoBadge label="Sample metrics" />}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="p-5 neu-panel-sm rounded-[12px] space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section className="p-6 neu-panel-sm rounded-[16px] space-y-4 lg:col-span-8">
           <h2 className="text-base font-semibold text-[var(--ink)]">Readiness score by branch</h2>
-          <div className="h-[290px] w-full">
+          <div className="h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={branchData}>
                 <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" vertical={false} />
@@ -419,9 +419,24 @@ export function AdminAnalyticsPage() {
           </div>
         </section>
 
-        <section className="p-5 neu-panel-sm rounded-[12px] space-y-4">
+        <section className="p-6 neu-panel-sm rounded-[16px] space-y-4 lg:col-span-4">
+          <h2 className="text-base font-semibold text-[var(--ink)]">Application status</h2>
+          <ul className="divide-y divide-[var(--border)] text-sm">
+            {statusData.map((row, i) => (
+              <li key={row.name} className="py-3 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-[var(--ink)]">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: piePalette[i % piePalette.length] }} aria-hidden="true" />
+                  {row.name}
+                </span>
+                <span className="tabular-nums font-medium text-[var(--ink)]">{row.value}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="p-6 neu-panel-sm rounded-[16px] space-y-4 lg:col-span-8">
           <h2 className="text-base font-semibold text-[var(--ink)]">Applications by branch</h2>
-          <div className="h-[290px] w-full">
+          <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={branchData}>
                 <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" vertical={false} />
@@ -434,32 +449,19 @@ export function AdminAnalyticsPage() {
           </div>
         </section>
 
-        <section className="p-5 neu-panel-sm rounded-[12px] space-y-4 lg:col-span-2">
-          <h2 className="text-base font-semibold text-[var(--ink)]">Application status distribution</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-            <div className="h-[260px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={statusData} dataKey="value" nameKey="name" innerRadius={56} outerRadius={96} paddingAngle={2} stroke={chartColors.tooltipBg} strokeWidth={2}>
-                    {statusData.map((_, i) => (
-                      <Cell key={i} fill={piePalette[i % piePalette.length]} stroke={chartColors.tooltipBg} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ backgroundColor: chartColors.tooltipBg, border: `1px solid ${chartColors.tooltipBorder}`, color: chartColors.tooltipInk, borderRadius: 8 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <ul className="divide-y divide-[var(--border)] text-sm">
-              {statusData.map((row, i) => (
-                <li key={row.name} className="py-2.5 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 text-[var(--ink)]">
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: piePalette[i % piePalette.length] }} aria-hidden="true" />
-                    {row.name}
-                  </span>
-                  <span className="tabular-nums font-semibold text-[var(--ink)]">{row.value}</span>
-                </li>
-              ))}
-            </ul>
+        <section className="p-6 neu-panel-sm rounded-[16px] space-y-4 lg:col-span-4">
+          <h2 className="text-base font-semibold text-[var(--ink)]">Status share</h2>
+          <div className="h-[280px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={statusData} dataKey="value" nameKey="name" innerRadius={56} outerRadius={92} paddingAngle={2} stroke={chartColors.tooltipBg} strokeWidth={2}>
+                  {statusData.map((_, i) => (
+                    <Cell key={i} fill={piePalette[i % piePalette.length]} stroke={chartColors.tooltipBg} />
+                  ))}
+                </Pie>
+                <Tooltip contentStyle={{ backgroundColor: chartColors.tooltipBg, border: `1px solid ${chartColors.tooltipBorder}`, color: chartColors.tooltipInk, borderRadius: 8 }} />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
         </section>
       </div>

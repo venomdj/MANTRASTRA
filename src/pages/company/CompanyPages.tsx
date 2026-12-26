@@ -121,7 +121,7 @@ export function CompanyDashboard() {
           {ownDrives.length === 0 ? (
             <EmptyState
               title="No drive requests yet"
-              description={isVerified ? 'Submit your first role specification for Admin/T&P review.' : 'Drive submission unlocks once Admin/T&P verifies your organisation.'}
+              description={isVerified ? 'Submit your first role specification for Admin/T&P review.' : 'Drive submission opens once Admin/T&P verifies your organisation.'}
               action={isVerified ? <Button onClick={() => navigate('/company/drives/new')}>Submit drive request</Button> : undefined}
             />
           ) : (

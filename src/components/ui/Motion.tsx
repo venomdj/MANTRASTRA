@@ -1,10 +1,10 @@
-import { useRef, type ReactNode } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { type ReactNode } from 'react';
+import { motion, useScroll, useSpring } from 'motion/react';
 
 export const CHAYAN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const CHAYAN_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const CHAYAN_ROLLER: [number, number, number, number] = [0.65, 0, 0.35, 1];
-export const CHAYAN_SPRING = { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.9 };
+export const CHAYAN_SPRING = { duration: 0.22, ease: CHAYAN_EASE };
 
 /**
  * Thin scroll-linked reading progress hairline pinned to the viewport top edge.
@@ -191,29 +191,17 @@ export function RankedBarRow({
 }
 
 /**
- * Subtle scroll-linked parallax wrapper for focal product previews.
+ * Static container wrapper (parallax removed per unslop motion guidelines).
  */
 export function ParallaxSurface({
   children,
-  offset = 20,
   className = '',
 }: {
   children: ReactNode;
   offset?: number;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
-
-  return (
-    <div ref={ref} className={className}>
-      <motion.div style={{ y }}>{children}</motion.div>
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /**

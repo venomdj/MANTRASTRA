@@ -45,12 +45,12 @@ export function Button({
   const shouldRoll = (roll ?? size !== 'sm') && !loading && !disabled;
 
   const base =
-    'btn-tactile inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none tracking-[-0.01em]';
+    'btn-tactile inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none';
 
   const sizes: Record<ButtonSize, string> = {
-    sm: 'px-3.5 py-2 text-xs min-h-[36px] sm:min-h-[34px]',
-    md: 'px-5 py-2.5 text-sm min-h-[44px] sm:min-h-[42px]',
-    lg: 'px-6 py-3.5 text-sm sm:text-[15px] min-h-[50px]',
+    sm: 'px-3.5 py-1.5 text-xs min-h-9 sm:min-h-8',
+    md: 'px-5 py-2 text-sm min-h-11 sm:min-h-10',
+    lg: 'px-6 py-3 text-sm sm:text-[15px] min-h-12',
   };
 
   const variants: Record<ButtonVariant, string> = {
@@ -102,7 +102,7 @@ export function DemoBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-[var(--ink-muted)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 tracking-tight ${className}`}
+      className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-[var(--ink-muted)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${className}`}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-soft)]" aria-hidden="true" />
       {label}
@@ -213,7 +213,7 @@ export function Field({ label, hint, error, required, htmlFor, children }: Field
 }
 
 const controlBase =
-  'w-full rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-4 py-2.5 text-sm min-h-[44px] sm:min-h-[42px] transition-[border-color,background-color] duration-150 focus:border-[var(--focus-ring)] disabled:opacity-60 disabled:cursor-not-allowed';
+  'w-full rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-3.5 py-2.5 text-sm min-h-11 sm:min-h-10 transition-[border-color,background-color] duration-150 focus:border-[var(--focus-ring)] disabled:opacity-60 disabled:cursor-not-allowed';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;

@@ -91,7 +91,7 @@ export function StudentPreparationPage() {
       <section className="space-y-6">
         <SectionHeading
           title="Skill tree"
-          description={`Complete prerequisite nodes to unlock the next tier. Each verified challenge awards +${XP_RULES.skillChallengePassed} XP once (subject to the ${DAILY_XP_CAP} XP daily cap).`}
+          description={`Complete prerequisite nodes to open the next tier. Each verified challenge awards +${XP_RULES.skillChallengePassed} XP once (subject to the ${DAILY_XP_CAP} XP daily cap).`}
         />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {categories.map((cat) => (

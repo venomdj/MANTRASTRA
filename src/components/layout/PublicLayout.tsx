@@ -17,7 +17,7 @@ export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Cherry Cola dark theme'}
       title={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Cherry Cola dark theme'}
-      className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)] cursor-pointer min-h-[38px] min-w-[38px] px-3 text-xs font-semibold whitespace-nowrap shrink-0"
+      className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)] cursor-pointer min-h-9 min-w-9 px-3 text-xs font-medium whitespace-nowrap shrink-0"
     >
       <motion.span
         key={theme}
@@ -107,7 +107,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       {/* Floating frosted header bar modeled on teamcafeteria.com/2027 */}
       <div className="sticky top-3 z-40 px-3 sm:px-6 lg:px-10 pointer-events-none">
         <header className="floating-nav pointer-events-auto mx-auto max-w-[1280px] rounded-[16px] px-3.5 sm:px-5">
-          <div className="h-[58px] flex items-center justify-between gap-3">
+          <div className="h-14 flex items-center justify-between gap-3">
             <Link
               to="/"
               className="inline-flex items-center whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 pl-0.5"
@@ -164,7 +164,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <Button
                 size="sm"
                 variant="secondary"
-                className="hidden sm:inline-flex min-h-[36px] px-4"
+                className="hidden sm:inline-flex min-h-9 px-4"
                 onClick={() => navigate('/login')}
               >
                 Log in
@@ -173,7 +173,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 size="sm"
                 variant="editorial"
                 roll
-                className="hidden sm:inline-flex min-h-[36px] px-4"
+                className="hidden sm:inline-flex min-h-9 px-4"
                 onClick={() => navigate(portalHref)}
               >
                 {session ? 'Open portal' : 'Get started'}
@@ -183,7 +183,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 aria-expanded={menuOpen}
-                className="md:hidden btn-tactile inline-flex items-center justify-center min-h-[38px] min-w-[38px] rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+                className="md:hidden btn-tactile inline-flex items-center justify-center min-h-9 min-w-9 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
               >
                 {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
@@ -252,17 +252,6 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <p className="text-sm text-[var(--text-muted)] max-w-sm leading-relaxed">
                 Placement readiness and drive management built for Madan Mohan Malaviya University of Technology (MMMUT).
               </p>
-              <div className="pt-1 flex flex-wrap gap-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-                  Student
-                </span>
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-                  Company
-                </span>
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-                  Admin / T&amp;P
-                </span>
-              </div>
             </div>
 
             <div className="md:col-span-2 space-y-2.5">
@@ -337,7 +326,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="mt-10 pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--text-muted)]">
-            <span className="font-bold tracking-[0.14em] text-[var(--text-primary)]">CHAYAN</span>
+            <span className="font-semibold tracking-[0.10em] text-[var(--text-primary)]">CHAYAN</span>
             <span>Madan Mohan Malaviya University of Technology (MMMUT)</span>
           </div>
         </div>
