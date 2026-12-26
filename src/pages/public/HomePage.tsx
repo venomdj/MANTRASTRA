@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, CheckCircle2, XCircle } from 'lucide-react';
 import { PublicLayout } from '../../components/layout/PublicLayout';
 import {
@@ -10,10 +10,12 @@ import {
 } from '../../components/ui/Primitives';
 import {
   CHAYAN_EASE,
+  CHAYAN_RUBBER,
   HeroDepth,
   MaskedReveal,
   RankedBarRow,
   Reveal,
+  RubberbandScroll,
   StaggerGroup,
   StaggerItem,
 } from '../../components/ui/Motion';
@@ -37,6 +39,7 @@ const CHAPTERS = [
 function ChapterJumper() {
   const [active, setActive] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const updateActive = () => {
@@ -75,44 +78,61 @@ function ChapterJumper() {
   const shown = CHAPTERS.find((c) => c.id === (hovered ?? active));
 
   return (
-    <nav
+    <motion.nav
       aria-label="Page sections"
       onMouseLeave={() => setHovered(null)}
-      className="no-print hidden lg:flex fixed top-[84px] right-4 z-30 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--surface-shadow-sm)] px-3.5 py-1.5 text-xs"
+      initial={reduce ? false : { opacity: 0, y: -12, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={reduce ? { duration: 0 } : CHAYAN_RUBBER}
+      className="no-print neu-panel-sm hidden lg:flex fixed top-[84px] right-4 sm:right-6 lg:right-8 z-30 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs"
     >
       <span className="relative h-4 w-24 overflow-hidden text-[var(--text-primary)]" aria-hidden="true">
         <AnimatePresence initial={false}>
           <motion.span
             key={shown?.id}
-            initial={{ y: '100%' }}
+            initial={reduce ? false : { y: '105%' }}
             animate={{ y: '0%' }}
-            exit={{ y: '-100%' }}
-            transition={{ duration: 0.22, ease: CHAYAN_EASE }}
+            exit={reduce ? undefined : { y: '-105%' }}
+            transition={reduce ? { duration: 0 } : CHAYAN_RUBBER}
             className="absolute inset-0 whitespace-nowrap font-medium"
           >
             {shown?.name}
           </motion.span>
         </AnimatePresence>
       </span>
-      {CHAPTERS.map((c, i) => (
-        <button
-          key={c.id}
-          type="button"
-          aria-label={c.name}
-          aria-current={active === c.id ? 'location' : undefined}
-          onMouseEnter={() => setHovered(c.id)}
-          onFocus={() => setHovered(c.id)}
-          onBlur={() => setHovered(null)}
-          onClick={() => document.getElementById(c.id)?.scrollIntoView({
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-          })}
-          className="nav-underline cursor-pointer px-1.5 py-1 tabular-nums text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-          data-active={active === c.id}
-        >
-          0{i + 1}
-        </button>
-      ))}
-    </nav>
+      {CHAPTERS.map((c, i) => {
+        const isActive = (hovered ?? active) === c.id;
+        return (
+          <motion.button
+            key={c.id}
+            type="button"
+            aria-label={c.name}
+            aria-current={active === c.id ? 'location' : undefined}
+            whileTap={reduce ? undefined : { scale: 0.88 }}
+            transition={CHAYAN_RUBBER}
+            onMouseEnter={() => setHovered(c.id)}
+            onFocus={() => setHovered(c.id)}
+            onBlur={() => setHovered(null)}
+            onClick={() => document.getElementById(c.id)?.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            })}
+            className={`relative cursor-pointer px-2 py-1 rounded-full tabular-nums transition-colors ${
+              isActive ? 'text-[var(--text-primary)] font-semibold' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            {isActive ? (
+              <motion.span
+                layoutId="chapter-jumper-pill"
+                transition={reduce ? { duration: 0 } : CHAYAN_RUBBER}
+                aria-hidden="true"
+                className="neu-inset-sm absolute inset-0 rounded-full bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] pointer-events-none"
+              />
+            ) : null}
+            <span className="relative z-10">0{i + 1}</span>
+          </motion.button>
+        );
+      })}
+    </motion.nav>
   );
 }
 
@@ -132,10 +152,11 @@ export function HomePage() {
       <ChapterJumper />
       {/* 1. Hero — Editorial headline beside live interactive eligibility preview */}
       <section className="relative">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <h1 className="text-[40px] sm:text-[52px] lg:text-[60px] font-semibold tracking-[-0.03em] leading-[1.04] text-[var(--text-primary)]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+          <RubberbandScroll intensity={0.75}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
+            <div className="lg:col-span-5 xl:col-span-5 space-y-6">
+              <h1 className="text-[40px] sm:text-[50px] lg:text-[46px] xl:text-[58px] 2xl:text-[68px] font-semibold tracking-[-0.03em] leading-[1.04] text-[var(--text-primary)]">
                 <MaskedReveal delay={0.02}>Campus placements,</MaskedReveal>
                 <MaskedReveal delay={0.1}>structured for clarity</MaskedReveal>
               </h1>
@@ -144,7 +165,7 @@ export function HomePage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: 0.14, ease: CHAYAN_EASE }}
-                className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-[52ch]"
+                className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-[60ch]"
               >
                 Discover every drive you qualify for, see exactly why any rule failed, prepare with a transparent readiness score, and coordinate campus rounds in one workspace for MMMUT.
               </motion.p>
@@ -171,7 +192,7 @@ export function HomePage() {
               </motion.div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-7 xl:col-span-7">
               <HeroDepth>
               <motion.div
                 initial={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -237,7 +258,7 @@ export function HomePage() {
                           {previewEligibility.criteria.map((c) => (
                             <li
                               key={c.key}
-                              className="flex items-start gap-2.5 text-sm rounded-[10px] px-2.5 py-1.5 -mx-2.5 row-interactive"
+                              className="neu-inset-sm flex items-start gap-2.5 text-sm rounded-[12px] px-3 py-2 bg-[var(--bg-canvas)]/55 row-interactive"
                             >
                               {c.passed ? (
                                 <CheckCircle2
@@ -279,12 +300,14 @@ export function HomePage() {
               </HeroDepth>
             </div>
           </div>
+          </RubberbandScroll>
         </div>
       </section>
 
       {/* 2. Ecosystem overview — clean tonal band + interactive rows */}
       <section id="product" className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <RubberbandScroll intensity={0.9}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <Reveal className="lg:col-span-4 space-y-3">
               <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
@@ -324,13 +347,15 @@ export function HomePage() {
               ))}
             </StaggerGroup>
           </div>
+          </RubberbandScroll>
         </div>
       </section>
 
       {/* 3. Three portals ledger bands */}
       <section id="roles" className="border-t border-[var(--border-subtle)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 space-y-10">
-          <Reveal className="max-w-2xl space-y-2.5">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <RubberbandScroll intensity={1} className="space-y-8">
+          <Reveal className="max-w-3xl space-y-2.5">
             <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               Three distinct portals, one shared dataset
             </h2>
@@ -405,13 +430,15 @@ export function HomePage() {
               </StaggerItem>
             ))}
           </StaggerGroup>
+          </RubberbandScroll>
         </div>
       </section>
 
       {/* 4. Placement drive workflow: Parallel sequential timelines (real 01–05 sequence) */}
       <section id="how-it-works" className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 space-y-10">
-          <Reveal className="max-w-2xl space-y-2.5">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <RubberbandScroll intensity={0.95} className="space-y-8">
+          <Reveal className="max-w-3xl space-y-2.5">
             <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               How placement drives move through CHAYAN
             </h2>
@@ -477,13 +504,15 @@ export function HomePage() {
               </ol>
             </Reveal>
           </div>
+          </RubberbandScroll>
         </div>
       </section>
 
       {/* 5. Readiness Quest — Hover-swap ranked bars inspired by teamcafeteria.com/2027 Ch 08 */}
       <section id="readiness" className="border-t border-[var(--border-subtle)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <RubberbandScroll intensity={1}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <Reveal className="lg:col-span-6 space-y-6">
               <div className="space-y-2.5">
                 <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
@@ -577,13 +606,15 @@ export function HomePage() {
               </p>
             </Reveal>
           </div>
+          </RubberbandScroll>
         </div>
       </section>
 
       {/* 6. Drive automation matrix */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 space-y-8">
-          <Reveal className="max-w-2xl space-y-2.5">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <RubberbandScroll intensity={0.9} className="space-y-8">
+          <Reveal className="max-w-3xl space-y-2.5">
             <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               Drive automation mapped to everyday triggers
             </h2>
@@ -614,12 +645,14 @@ export function HomePage() {
               </table>
             </div>
           </Reveal>
+          </RubberbandScroll>
         </div>
       </section>
 
       {/* 7. Governance and analytics transparency */}
       <section className="border-t border-[var(--border-subtle)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <RubberbandScroll intensity={0.85}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <Reveal className="lg:col-span-5">
               <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
@@ -644,14 +677,16 @@ export function HomePage() {
               </div>
             </Reveal>
           </div>
+          </RubberbandScroll>
         </div>
       </section>
 
       {/* 8. Closing CTA Band — tonal contrast block */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pb-8">
+      <section className="w-full px-4 sm:px-6 lg:px-8 pb-8">
+        <RubberbandScroll intensity={0.75}>
         <Reveal>
           <div className="neu-panel rounded-[24px] p-8 sm:p-12 lg:p-14 bg-[var(--bg-surface-muted)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-            <div className="max-w-xl space-y-3">
+            <div className="max-w-2xl space-y-3">
               <h2 className="text-2xl sm:text-[36px] font-semibold text-[var(--text-primary)] tracking-[-0.025em] leading-[1.1]">
                 Explore CHAYAN across all three portals
               </h2>
@@ -669,6 +704,7 @@ export function HomePage() {
             </div>
           </div>
         </Reveal>
+        </RubberbandScroll>
       </section>
     </PublicLayout>
   );

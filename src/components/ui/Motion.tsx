@@ -1,19 +1,32 @@
 import { type ReactNode } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 
 export const CHAYAN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const CHAYAN_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const CHAYAN_ROLLER: [number, number, number, number] = [0.65, 0, 0.35, 1];
 export const CHAYAN_SPRING = { duration: 0.22, ease: CHAYAN_EASE };
+export const CHAYAN_RUBBER = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 20,
+  mass: 0.8,
+};
+export const CHAYAN_RUBBER_SOFT = {
+  type: 'spring' as const,
+  stiffness: 240,
+  damping: 22,
+  mass: 0.9,
+};
 
 /**
- * Thin scroll-linked reading progress hairline pinned to the viewport top edge.
+ * Thin scroll-linked reading progress hairline with elastic rubberband settle.
  */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
+    stiffness: 240,
+    damping: 18,
+    mass: 0.55,
     restDelta: 0.001,
   });
 
@@ -229,10 +242,55 @@ export function PageTransition({
   );
 }
 
-/** Gentle scroll-linked depth (12px max either way). Static under reduced motion. */
+/** Gentle elastic scroll-linked depth (16px max either way). Static under reduced motion. */
 export function HeroDepth({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 600], [12, -12]);
+  const rawY = useTransform(scrollY, [0, 640], [14, -18]);
+  const y = useSpring(rawY, CHAYAN_RUBBER_SOFT);
   return <motion.div style={{ y: reduce ? 0 : y }}>{children}</motion.div>;
+}
+
+/**
+ * Velocity-driven rubberband elastic response for scrolling up and down.
+ * Applies a subtle spring-damped lag and tilt proportional to scroll velocity,
+ * settling cleanly back to rest. Never wrap sticky/fixed ancestors.
+ */
+export function RubberbandScroll({
+  children,
+  className = '',
+  intensity = 1,
+}: {
+  children: ReactNode;
+  className?: string;
+  intensity?: number;
+}) {
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, {
+    stiffness: 220,
+    damping: 22,
+    mass: 0.65,
+  });
+  const y = useTransform(smoothVelocity, [-2400, 0, 2400], [12 * intensity, 0, -12 * intensity]);
+  const skewY = useTransform(smoothVelocity, [-2400, 0, 2400], [0.42 * intensity, 0, -0.42 * intensity]);
+  const scaleY = useTransform(
+    smoothVelocity,
+    [-2400, 0, 2400],
+    [1 + 0.008 * intensity, 1, 1 + 0.008 * intensity],
+  );
+
+  if (reduce) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      style={{ y, skewY, scaleY, transformOrigin: 'center center' }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }

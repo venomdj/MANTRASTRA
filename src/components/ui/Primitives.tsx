@@ -18,7 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { CHAYAN_EASE, CHAYAN_SPRING } from './Motion';
+import { CHAYAN_EASE, CHAYAN_RUBBER } from './Motion';
 
 export type ButtonVariant = 'primary' | 'editorial' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -60,7 +60,7 @@ export function Button({
     editorial:
       'bg-[var(--btn-editorial-bg)] text-[var(--btn-editorial-ink)] border border-transparent hover:bg-[var(--btn-editorial-hover)]',
     secondary:
-      'bg-transparent text-[var(--text-primary)] border border-[var(--border-control)] hover:bg-[var(--bg-surface-muted)] hover:border-[var(--accent-link)]',
+      'neu-raised-btn bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-muted)] hover:border-[var(--border-control)]',
     ghost:
       'bg-transparent text-[var(--text-primary)] border border-transparent hover:bg-[var(--bg-surface-muted)]',
     danger:
@@ -600,16 +600,18 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] ${className}`}
+      className={`neu-inset-sm inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
         return (
-          <button
+          <motion.button
             key={opt.value}
             type="button"
             role="tab"
             aria-selected={active}
+            whileTap={reduce ? undefined : { scale: 0.93 }}
+            transition={CHAYAN_RUBBER}
             onClick={() => onChange(opt.value)}
             className={`relative px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full whitespace-nowrap shrink-0 cursor-pointer min-h-[36px] sm:min-h-[32px] transition-colors ${
               active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -618,9 +620,9 @@ export function SegmentedTabs<T extends string>({
             {active ? (
               <motion.span
                 layoutId={`seg-${layoutGroupId}`}
-                transition={reduce ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={reduce ? { duration: 0 } : CHAYAN_RUBBER}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-[var(--bg-surface)] border border-[var(--border-control)] shadow-[var(--surface-shadow-sm)] pointer-events-none"
+                className="absolute inset-0 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--surface-shadow-sm)] pointer-events-none"
               />
             ) : null}
             <span className="relative z-10 inline-flex items-center justify-center">
@@ -631,7 +633,7 @@ export function SegmentedTabs<T extends string>({
                 </span>
               ) : null}
             </span>
-          </button>
+          </motion.button>
         );
       })}
     </div>

@@ -1,40 +1,43 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useApp } from '../../context/AppContext';
 import { ChayanWordmark } from '../ui/Brand';
-import { CHAYAN_EASE, PageTransition, ScrollProgressBar } from '../ui/Motion';
+import { CHAYAN_EASE, CHAYAN_RUBBER, PageTransition, ScrollProgressBar } from '../ui/Motion';
 import { Button } from '../ui/Primitives';
 
 export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
   const { theme, toggleTheme } = useTheme();
+  const reduce = useReducedMotion();
   const isDark = theme === 'dark';
   return (
-    <button
+    <motion.button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Cherry Cola dark theme'}
-      title={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Cherry Cola dark theme'}
-      className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)] cursor-pointer min-h-9 min-w-9 px-3 text-xs font-medium whitespace-nowrap shrink-0"
+      whileTap={reduce ? undefined : { scale: 0.88 }}
+      transition={CHAYAN_RUBBER}
+      aria-label={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Deep Turquoise dark theme'}
+      title={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Deep Turquoise dark theme'}
+      className="neu-raised-btn btn-tactile inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] hover:border-[var(--border-control)] cursor-pointer min-h-9 min-w-9 px-3 text-xs font-medium whitespace-nowrap shrink-0"
     >
       <span className="inline-grid">
       <AnimatePresence initial={false}>
       <motion.span
         key={theme}
-        initial={{ rotate: -90, opacity: 0 }}
-        animate={{ rotate: 0, opacity: 1 }}
-        exit={{ rotate: 90, opacity: 0 }}
-        transition={{ duration: 0.22, ease: CHAYAN_EASE }}
+        initial={reduce ? false : { rotate: -95, opacity: 0, scale: 0.6 }}
+        animate={{ rotate: 0, opacity: 1, scale: 1 }}
+        exit={reduce ? undefined : { rotate: 95, opacity: 0, scale: 0.6 }}
+        transition={reduce ? { duration: 0 } : CHAYAN_RUBBER}
         className="inline-flex [grid-area:1/1]"
       >
         {isDark ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
       </motion.span>
       </AnimatePresence>
       </span>
-      {!compact ? <span className="hidden xl:inline">{isDark ? 'Arctic Ice' : 'Cherry Cola'}</span> : null}
-    </button>
+      {!compact ? <span className="hidden xl:inline">{isDark ? 'Arctic Ice' : 'Deep Turquoise'}</span> : null}
+    </motion.button>
   );
 }
 
@@ -116,9 +119,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
       <ScrollProgressBar />
 
-      {/* Floating frosted header bar modeled on teamcafeteria.com/2027 */}
-      <div className="sticky top-3 z-40 px-3 sm:px-6 lg:px-10 pointer-events-none">
-        <header className="floating-nav pointer-events-auto mx-auto max-w-[1280px] rounded-[16px] px-3.5 sm:px-5">
+      {/* Floating frosted neumorphic header bar spanning full viewport width */}
+      <div className="sticky top-3 z-40 px-2 sm:px-4 lg:px-5 pointer-events-none">
+        <header className="floating-nav pointer-events-auto w-full rounded-[16px] px-3.5 sm:px-5 lg:px-6">
           <div className="h-14 flex items-center justify-between gap-3">
             <Link
               to="/"
@@ -160,9 +163,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     {showPill ? (
                       <motion.span
                         layoutId="public-nav-pill"
-                        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                        transition={CHAYAN_RUBBER}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-[var(--nav-pill-bg)] border border-[var(--border-subtle)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-[var(--nav-pill-bg)] border border-[var(--border-subtle)] shadow-[var(--neu-pressed-sm)] pointer-events-none"
                       />
                     ) : null}
                     <span className="relative z-10">{link.label}</span>
@@ -256,8 +259,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <PageTransition routeKey={location.pathname}>{children}</PageTransition>
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-16">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-14">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-12">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-14">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
             <div className="md:col-span-5 space-y-3">
               <ChayanWordmark />
