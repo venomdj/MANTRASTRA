@@ -42,20 +42,22 @@ function ChapterJumper() {
     const updateActive = () => {
       const probe = window.scrollY + window.innerHeight * 0.4;
       let current: string | null = null;
+      let firstTop = Infinity;
+      let lastBottom = -Infinity;
       for (const c of CHAPTERS) {
         const el = document.getElementById(c.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
         const top = rect.top + window.scrollY;
+        const bottom = top + rect.height;
+        if (top < firstTop) firstTop = top;
+        if (bottom > lastBottom) lastBottom = bottom;
         if (probe >= top) {
           current = c.id;
         }
       }
-      // Hide again once scrolled back to the top hero
-      const first = document.getElementById(CHAPTERS[0].id);
-      if (first) {
-        const firstTop = first.getBoundingClientRect().top + window.scrollY;
-        if (probe < firstTop) current = null;
+      if (probe < firstTop || probe >= lastBottom) {
+        current = null;
       }
       setActive(current);
     };

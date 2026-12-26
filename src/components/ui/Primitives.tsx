@@ -44,8 +44,9 @@ export function Button({
 }: ButtonProps) {
   const shouldRoll = (roll ?? size !== 'sm') && !loading && !disabled;
 
+  const hasDisplayClass = /(?:^|\s)(?:hidden|block|inline-block|flex|inline-flex|grid|inline-grid)(?=\s|$)/.test(className);
   const base =
-    'btn-tactile inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none';
+    `btn-tactile ${hasDisplayClass ? '' : 'inline-flex '}items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none`;
 
   const sizes: Record<ButtonSize, string> = {
     sm: 'px-3.5 py-1.5 text-xs min-h-9 sm:min-h-8',
@@ -678,7 +679,7 @@ export function ToastViewport() {
   return (
     <div
       aria-live="polite"
-      className="fixed top-[84px] right-4 left-4 sm:left-auto z-[60] flex flex-col gap-2 sm:max-w-sm pointer-events-none no-print"
+      className="fixed bottom-20 lg:bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col gap-2 sm:w-full sm:max-w-sm pointer-events-none no-print"
     >
       <AnimatePresence>
         {toasts.map((t) => {
@@ -696,9 +697,9 @@ export function ToastViewport() {
             <motion.div
               key={t.id}
               role="status"
-              initial={{ opacity: 0, y: -10, scale: 0.96 }}
+              initial={{ opacity: 0, y: 10, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.97 }}
+              exit={{ opacity: 0, y: 6, scale: 0.97 }}
               transition={{ duration: 0.2, ease: CHAYAN_EASE }}
               className={`neu-panel pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-[14px] border text-[var(--ink)] ${toneBorder} ${
                 t.tone === 'reward' ? 'animate-reward-settle' : ''

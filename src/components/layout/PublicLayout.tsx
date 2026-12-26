@@ -62,17 +62,24 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       }
 
       const sectionIds = ['product', 'roles', 'how-it-works', 'readiness'];
-      const probe = window.scrollY + 190;
+      const probe = window.scrollY + window.innerHeight * 0.4;
       let current: string | null = null;
+      let firstTop = Infinity;
+      let lastBottom = -Infinity;
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (!el) continue;
-        const top = el.offsetTop;
-        const bottom = top + el.offsetHeight;
-        if (probe >= top && probe < bottom) {
+        const rect = el.getBoundingClientRect();
+        const top = rect.top + window.scrollY;
+        const bottom = top + rect.height;
+        if (top < firstTop) firstTop = top;
+        if (bottom > lastBottom) lastBottom = bottom;
+        if (probe >= top) {
           current = id;
-          break;
         }
+      }
+      if (probe < firstTop || probe >= lastBottom) {
+        current = null;
       }
       setActiveSection(current);
     };

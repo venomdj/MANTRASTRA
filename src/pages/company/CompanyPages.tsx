@@ -750,7 +750,7 @@ export function CompanyAnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={appsByDrive}>
                 <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: chartColors.axis, fontSize: 12 }} axisLine={{ stroke: chartColors.grid }} tickLine={false} />
+                <XAxis dataKey="name" interval={0} tick={{ fill: chartColors.axis, fontSize: 11 }} axisLine={{ stroke: chartColors.grid }} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: chartColors.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ backgroundColor: chartColors.tooltipBg, border: `1px solid ${chartColors.tooltipBorder}`, color: chartColors.tooltipInk, borderRadius: 8 }} />
                 <Bar dataKey="applicants" fill={chartColors.series1} radius={[6, 6, 0, 0]} />
@@ -765,7 +765,7 @@ export function CompanyAnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stageCounts}>
                 <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="stage" tick={{ fill: chartColors.axis, fontSize: 11 }} axisLine={{ stroke: chartColors.grid }} tickLine={false} />
+                <XAxis dataKey="stage" interval={0} angle={-20} textAnchor="end" height={48} tick={{ fill: chartColors.axis, fontSize: 11 }} axisLine={{ stroke: chartColors.grid }} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: chartColors.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ backgroundColor: chartColors.tooltipBg, border: `1px solid ${chartColors.tooltipBorder}`, color: chartColors.tooltipInk, borderRadius: 8 }} />
                 <Bar dataKey="count" fill={chartColors.series2} radius={[6, 6, 0, 0]} />
