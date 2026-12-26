@@ -301,7 +301,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden btn-tactile btn-secondary-neu inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] cursor-pointer shrink-0"
+              className="lg:hidden btn-tactile inline-flex items-center justify-center min-h-[38px] min-w-[38px] rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -319,11 +319,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to={`/${role}/notifications`}
               aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
-              className="btn-tactile btn-secondary-neu relative inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--border-strong)]"
+              className="btn-tactile relative inline-flex items-center justify-center min-h-[38px] min-w-[38px] rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)]"
             >
               <Bell className="w-4 h-4" aria-hidden="true" />
               {unreadCount > 0 ? (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-[6px] bg-[var(--accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold flex items-center justify-center tabular-nums">
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold flex items-center justify-center tabular-nums">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               ) : null}
@@ -331,7 +331,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ThemeToggleButton compact />
             <Link
               to={`/${role}/settings`}
-              className="btn-tactile btn-secondary-neu hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] min-h-[40px] text-xs font-medium text-[var(--ink)] whitespace-nowrap"
+              className="btn-tactile hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)] min-h-[38px] text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap"
             >
               {role === 'admin' ? (
                 <ShieldCheck className="w-4 h-4 text-[var(--ink-muted)]" aria-hidden="true" />

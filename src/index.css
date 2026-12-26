@@ -3,15 +3,16 @@
 
 /*
  * CHAYAN Design System
- * Local licensed webfonts stored in /public/fonts/:
- *   - Inter Variable (optical size axis: Display + Text proportions, SIL OFL 1.1)
- *   - JetBrains Mono Variable (technical IDs and tabular data, SIL OFL 1.1)
- * Note: Apple SF Pro is not redistributed here due to Apple font licensing terms
- * restricting third-party web embedding.
- *
- * Colour System:
- *   Day Theme:   Arctic Ice (cool blue institutional palette)
- *   Night Theme: Cherry Cola (deep dark red institutional palette)
+ * Layout/Motion Grammar: teamcafeteria.com-DESIGN + /2027 editorial choreography
+ *   - Pill-forward actions/inputs (rounded-full), structured 13–20px cards
+ *   - Floating translucent nav strip with sliding pill + double-span rolling buttons
+ *   - Masked headline reveals + hover-swap ranked data bars
+ * Typography:
+ *   - Satoshi (via Fontshare) with local licensed Inter Variable ("CHAYAN Sans") fallback
+ *   - JetBrains Mono Variable ("CHAYAN Mono", SIL OFL 1.1) for tabular data & indices
+ * Colour System (all 6 source shades wired to distinct roles):
+ *   - Day Theme:   Arctic Ice  (#0B2A3D, #104E6F, #1E7EA0, #4DB6D6, #A9E4F7, #E6F8FF)
+ *   - Night Theme: Cherry Cola (#2B010B, #540012, #8F001A, #D4193C, #FF6B7A, #FFE7EA)
  */
 
 @font-face {
@@ -45,67 +46,82 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --font-sans: "CHAYAN Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "CHAYAN Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Satoshi", "CHAYAN Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Satoshi", "CHAYAN Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "CHAYAN Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* =========================================================
-     Day Theme — Arctic Ice
-     Source palette: #0B2A3D, #104E6F, #1E7EA0, #4DB6D6, #A9E4F7, #E6F8FF
+     Day Theme — Arctic Ice (all 6 source shades mapped cleanly)
+     #E6F8FF · #A9E4F7 · #4DB6D6 · #1E7EA0 · #104E6F · #0B2A3D
      ========================================================= */
+  --ice-50:  #E6F8FF;
+  --ice-100: #A9E4F7;
+  --ice-300: #4DB6D6;
+  --ice-500: #1E7EA0;
+  --ice-700: #104E6F;
+  --ice-900: #0B2A3D;
 
-  /* Surfaces — 60% Arctic Ice canvas */
-  --bg-canvas: #E6F8FF;
-  --bg-surface: #F4FCFF;
-  --bg-surface-muted: #D3EFFB;
-  --bg-selected: #A9E4F7;
-  --bg-nav-strong: #0B2A3D;
+  /* Surfaces — tonal depth using Arctic Ice shades */
+  --bg-canvas:        #E6F8FF;   /* 60% Arctic Ice base canvas */
+  --bg-surface:       #F4FCFF;   /* raised crisp ice-white cards, dialogs, inputs */
+  --bg-surface-muted: #D4EFFA;   /* alternating editorial bands, table headers */
+  --bg-selected:      #A9E4F7;   /* active pill wash, selected row, highlight chip */
+  --bg-nav-strong:    #0B2A3D;   /* institutional sidebar & deep footer accent */
+  --bg-nav-glass:     rgba(244, 252, 255, 0.78);
+  --nav-pill-bg:      rgba(16, 78, 111, 0.10);
 
   /* Typography */
-  --text-primary: #0B2A3D;
-  --text-secondary: #104E6F;
-  --text-muted: #335A70;
+  --text-primary:   #0B2A3D;     /* 13.62:1 on #E6F8FF */
+  --text-secondary: #104E6F;     /* 8.22:1 on #E6F8FF */
+  --text-muted:     #335A70;     /* 6.78:1 on #E6F8FF */
 
-  /* Borders & Dividers */
-  --border-subtle: #B8DCEB;
-  --border-control: #5B8BA3;
+  /* Borders & Hairlines (translucent Cafeteria feel + WCAG control border) */
+  --border-subtle:        rgba(11, 42, 61, 0.12);
+  --border-nav:           rgba(11, 42, 61, 0.14);
+  --border-control:       #5B8BA3; /* 3.39:1 on #E6F8FF */
   --border-control-muted: #497A94;
 
   /* Brand & Interactive */
-  --accent-primary: #1E7EA0;
-  --accent-primary-hover: #104E6F;
-  --accent-primary-ink: #FFFFFF;
-  --accent-soft: #4DB6D6;
-  --accent-link: #104E6F;
-  --focus-ring: #104E6F;
+  --accent-primary:       #1E7EA0;  /* #FFFFFF ink = 4.62:1 AA */
+  --accent-primary-hover: #104E6F;  /* #FFFFFF ink = 8.97:1 AA */
+  --accent-primary-ink:   #FFFFFF;
+  --accent-soft:          #4DB6D6;  /* tracks, active hairlines, rank bars, charts */
+  --accent-wash:          #A9E4F7;  /* tinted tags, selection, soft hover pills */
+  --accent-link:          #104E6F;  /* 8.22:1 AA inline links */
+  --focus-ring:           #104E6F;
+
+  /* High-contrast editorial CTA pill (teamcafeteria button-primary grammar) */
+  --btn-editorial-bg:     #0B2A3D;
+  --btn-editorial-hover:  #104E6F;
+  --btn-editorial-ink:    #E6F8FF;
 
   /* Semantic Status (distinct from brand blue) */
-  --status-success: #126B53;
-  --status-success-bg: #D7F3EA;
-  --status-warning: #8A5200;
-  --status-warning-bg: #FCEFD3;
-  --status-danger: #A61C31;
-  --status-danger-bg: #FBE2E6;
-  --status-danger-ink: #FFFFFF;
-  --status-info: #104E6F;
-  --status-info-bg: #A9E4F7;
+  --status-success:     #126B53;
+  --status-success-bg:  #D7F3EA;
+  --status-warning:     #8A5200;
+  --status-warning-bg:  #FCEFD3;
+  --status-danger:      #A61C31;
+  --status-danger-bg:   #FBE2E6;
+  --status-danger-ink:  #FFFFFF;
+  --status-info:        #104E6F;
+  --status-info-bg:     #A9E4F7;
 
-  /* Charts (Recharts) */
+  /* Charts (Recharts — every Arctic Ice shade represented) */
   --chart-1: #104E6F;
   --chart-2: #1E7EA0;
   --chart-3: #4DB6D6;
   --chart-4: #0B2A3D;
   --chart-5: #126B53;
-  --chart-grid: #B8DCEB;
+  --chart-grid: rgba(11, 42, 61, 0.12);
   --chart-axis: #335A70;
   --chart-tooltip-bg: #F4FCFF;
   --chart-tooltip-border: #5B8BA3;
 
-  /* Component aliases mapped to Arctic Ice tokens */
+  /* Component aliases */
   --bg: var(--bg-canvas);
   --surface: var(--bg-surface);
   --surface-muted: var(--bg-surface-muted);
-  --surface-hover: #C2E9F7;
+  --surface-hover: #BDE8F9;
   --ink: var(--text-primary);
   --ink-muted: var(--text-muted);
   --border: var(--border-subtle);
@@ -116,15 +132,15 @@
   --accent-subtle: var(--bg-selected);
   --neutral-accent: var(--accent-soft);
 
-  /* Strong institutional sidebar */
-  --sidebar-bg: var(--bg-nav-strong);
+  /* Institutional deep sidebar using Arctic Ice darkest shades */
+  --sidebar-bg: #0B2A3D;
   --sidebar-ink: #E6F8FF;
-  --sidebar-muted: #A9D8EA;
+  --sidebar-muted: #A9E4F7;
   --sidebar-active: #104E6F;
   --sidebar-active-ink: #FFFFFF;
   --sidebar-active-border: #4DB6D6;
-  --sidebar-border: #1C516F;
-  --sidebar-badge-bg: #A9E4F7;
+  --sidebar-border: rgba(169, 228, 247, 0.16);
+  --sidebar-badge-bg: #4DB6D6;
   --sidebar-badge-ink: #0B2A3D;
 
   --success: var(--status-success);
@@ -138,16 +154,28 @@
   --info: var(--status-info);
   --info-bg: var(--status-info-bg);
 
-  /* Crisp flat/editorial elevation (zero glow, zero outer bloom) */
-  --surface-shadow: 0 1px 2px rgba(11, 42, 61, 0.06);
-  --surface-shadow-sm: 0 1px 2px rgba(11, 42, 61, 0.05);
-  --surface-shadow-hover: 0 2px 6px rgba(11, 42, 61, 0.09);
-  --overlay-scrim: rgba(11, 42, 61, 0.52);
+  /* Layered light-mode elevation (Jakub Krehel + Cafeteria hairline inset) */
+  --surface-shadow:
+    0 0 0 1px rgba(11, 42, 61, 0.06),
+    0 1px 2px -1px rgba(11, 42, 61, 0.08),
+    0 8px 24px -10px rgba(16, 78, 111, 0.14);
+  --surface-shadow-sm:
+    0 1px 2px rgba(11, 42, 61, 0.06),
+    0 2px 6px -2px rgba(16, 78, 111, 0.08);
+  --surface-shadow-hover:
+    0 0 0 1px rgba(16, 78, 111, 0.16),
+    0 6px 18px -6px rgba(16, 78, 111, 0.18);
+  --nav-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 8px 30px -12px rgba(11, 42, 61, 0.16);
+  --overlay-scrim: rgba(11, 42, 61, 0.56);
 
-  /* Motion Timing Curves */
+  /* Easing tokens (teamcafeteria.com/2027 + Motion Cookbook) */
+  --ease-nav: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-tactile: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --ease-roller: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring-chip: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 .dark,
@@ -155,62 +183,77 @@
   color-scheme: dark;
 
   /* =========================================================
-     Night Theme — Cherry Cola
-     Source palette: #2B010B, #540012, #8F001A, #D4193C, #FF6B7A, #FFE7EA
+     Night Theme — Cherry Cola (all 6 source shades mapped cleanly)
+     #2B010B · #540012 · #8F001A · #D4193C · #FF6B7A · #FFE7EA
      ========================================================= */
+  --cola-950: #2B010B;
+  --cola-850: #540012;
+  --cola-700: #8F001A;
+  --cola-500: #D4193C;
+  --cola-300: #FF6B7A;
+  --cola-50:  #FFE7EA;
 
-  /* Surfaces — 60% Black Cherry canvas, 30% Burgundy structure */
-  --bg-canvas: #2B010B;
-  --bg-surface: #3D020F;
-  --bg-surface-muted: #540012;
-  --bg-selected: #8F001A;
-  --bg-nav-strong: #200008;
+  /* Surfaces — rich layered dark cherry depth */
+  --bg-canvas:        #2B010B;   /* 60% Black Cherry canvas */
+  --bg-surface:       #3E0210;   /* lifted tonal card surface */
+  --bg-surface-muted: #540012;   /* alternating bands, table headers, chips */
+  --bg-selected:      #8F001A;   /* active nav row, selected table row, highlight */
+  --bg-nav-strong:    #1D0007;   /* deep institutional sidebar frame */
+  --bg-nav-glass:     rgba(84, 0, 18, 0.72);
+  --nav-pill-bg:      rgba(255, 231, 234, 0.11);
 
   /* Typography */
-  --text-primary: #FFE7EA;
+  --text-primary:   #FFE7EA;     /* 16.07:1 on #2B010B */
   --text-secondary: #F7CFD5;
-  --text-muted: #D4B0B6;
+  --text-muted:     #D4B0B6;     /* 9.61:1 on #2B010B */
 
-  /* Borders & Dividers */
-  --border-subtle: #6A1023;
-  --border-control: #AE4A5D;
-  --border-control-muted: #C05A6E;
+  /* Borders & Hairlines (Cafeteria #FFFFFF17 translucent feel tuned to blush) */
+  --border-subtle:        rgba(255, 231, 234, 0.12);
+  --border-nav:           rgba(255, 231, 234, 0.14);
+  --border-control:       #AE4A5D; /* 3.26:1 on #2B010B */
+  --border-control-muted: #C25E71; /* >=3:1 inside #540012 panels */
 
-  /* Brand & Interactive (10% vivid accent — crisp & flat, NO glow) */
-  --accent-primary: #D4193C;
+  /* Brand & Interactive (restrained — crisp contrast, NO loud neon boxes) */
+  --accent-primary:       #D4193C;  /* #FFFFFF ink = 5.25:1 AA */
   --accent-primary-hover: #B81433;
-  --accent-primary-ink: #FFFFFF;
-  --accent-soft: #FF6B7A;
-  --accent-link: #FF6B7A;
-  --focus-ring: #FF6B7A;
+  --accent-primary-ink:   #FFFFFF;
+  --accent-soft:          #FF6B7A;  /* readable links/accents/bars on dark (6.87:1) */
+  --accent-wash:          #8F001A;  /* rich crimson soft chip/pill wash */
+  --accent-link:          #FF6B7A;
+  --focus-ring:           #FF6B7A;
 
-  /* Semantic Status (distinct hues + icons + labels to separate from brand red) */
-  --status-success: #6EE7B7;
-  --status-success-bg: #143326;
-  --status-warning: #FCD34D;
-  --status-warning-bg: #3D2A06;
-  --status-danger: #FF8A98;
-  --status-danger-bg: #540012;
-  --status-danger-ink: #2B010B;
-  --status-info: #7DD3FC;
-  --status-info-bg: #0E2F42;
+  /* High-contrast editorial CTA pill (teamcafeteria light-on-dark button-primary) */
+  --btn-editorial-bg:     #FFE7EA;
+  --btn-editorial-hover:  #FFD2D9;
+  --btn-editorial-ink:    #2B010B;
 
-  /* Charts (Recharts) */
+  /* Semantic Status (distinct hues + icons + labels to avoid red confusion) */
+  --status-success:     #6EE7B7;
+  --status-success-bg:  #143326;
+  --status-warning:     #FCD34D;
+  --status-warning-bg:  #3D2A06;
+  --status-danger:      #FF8A98;
+  --status-danger-bg:   #540012;
+  --status-danger-ink:  #2B010B;
+  --status-info:        #7DD3FC;
+  --status-info-bg:     #0E2F42;
+
+  /* Charts (Recharts — every Cherry Cola shade represented) */
   --chart-1: #FF6B7A;
   --chart-2: #D4193C;
   --chart-3: #FFE7EA;
-  --chart-4: #7DD3FC;
+  --chart-4: #8F001A;
   --chart-5: #6EE7B7;
-  --chart-grid: #6A1023;
+  --chart-grid: rgba(255, 231, 234, 0.11);
   --chart-axis: #D4B0B6;
-  --chart-tooltip-bg: #3D020F;
+  --chart-tooltip-bg: #3E0210;
   --chart-tooltip-border: #AE4A5D;
 
-  /* Component aliases mapped to Cherry Cola tokens */
+  /* Component aliases */
   --bg: var(--bg-canvas);
   --surface: var(--bg-surface);
   --surface-muted: var(--bg-surface-muted);
-  --surface-hover: #6B0A1E;
+  --surface-hover: #6E071B;
   --ink: var(--text-primary);
   --ink-muted: var(--text-muted);
   --border: var(--border-subtle);
@@ -221,14 +264,14 @@
   --accent-subtle: var(--bg-selected);
   --neutral-accent: var(--accent-soft);
 
-  /* Deeper frame sidebar */
-  --sidebar-bg: var(--bg-nav-strong);
+  /* Deep Cherry Cola sidebar using dark burgundy + crimson active state */
+  --sidebar-bg: #1D0007;
   --sidebar-ink: #FFE7EA;
   --sidebar-muted: #D4B0B6;
   --sidebar-active: #540012;
   --sidebar-active-ink: #FFE7EA;
-  --sidebar-active-border: #A84457;
-  --sidebar-border: #6A1023;
+  --sidebar-active-border: #8F001A;
+  --sidebar-border: rgba(255, 231, 234, 0.10);
   --sidebar-badge-bg: #D4193C;
   --sidebar-badge-ink: #FFFFFF;
 
@@ -243,11 +286,20 @@
   --info: var(--status-info);
   --info-bg: var(--status-info-bg);
 
-  /* Crisp flat/editorial elevation (zero glow, zero outer bloom) */
-  --surface-shadow: 0 1px 3px rgba(10, 0, 3, 0.36);
-  --surface-shadow-sm: 0 1px 2px rgba(10, 0, 3, 0.28);
-  --surface-shadow-hover: 0 2px 6px rgba(10, 0, 3, 0.44);
-  --overlay-scrim: rgba(16, 0, 4, 0.72);
+  /* Subtle dark tonal elevation (Cafeteria #00000059 restrained shadow) */
+  --surface-shadow:
+    inset 0 1px 0 rgba(255, 231, 234, 0.05),
+    0 12px 32px -12px rgba(10, 0, 3, 0.55);
+  --surface-shadow-sm:
+    inset 0 1px 0 rgba(255, 231, 234, 0.04),
+    0 2px 8px rgba(10, 0, 3, 0.35);
+  --surface-shadow-hover:
+    inset 0 1px 0 rgba(255, 231, 234, 0.09),
+    0 14px 36px -14px rgba(10, 0, 3, 0.65);
+  --nav-shadow:
+    inset 0 1px 0 rgba(255, 231, 234, 0.12),
+    0 12px 36px -12px rgba(10, 0, 3, 0.6);
+  --overlay-scrim: rgba(16, 0, 4, 0.74);
 }
 
 @layer base {
@@ -269,18 +321,18 @@
     font-optical-sizing: auto;
     line-height: 1.56;
     overflow-x: clip;
-    transition: background-color 180ms ease, color 180ms ease;
+    transition: background-color 260ms var(--ease-out-quint), color 260ms var(--ease-out-quint);
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-optical-sizing: auto;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.032em;
     text-wrap: balance;
   }
 
   .dark body {
-    letter-spacing: 0.004em;
+    letter-spacing: 0.002em;
   }
 
   code, pre, .font-mono {
@@ -297,7 +349,6 @@
     outline-offset: 2px;
   }
 
-  /* Match autofill backgrounds to active theme */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
@@ -309,7 +360,6 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 
-  /* Theme-matched scrollbars */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -326,7 +376,7 @@
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--text-muted);
+    background-color: var(--accent-soft);
   }
 
   button, a, input, select, textarea {
@@ -338,19 +388,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp flat editorial panel surfaces (no outer bloom, no glassmorphism) */
+/* Layered tonal card surfaces (teamcafeteria.com-DESIGN close-value elevation) */
 .neu-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--surface-shadow);
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+  transition: border-color 220ms var(--ease-nav), background-color 260ms var(--ease-out-quint), box-shadow 220ms var(--ease-nav), color 220ms var(--ease-nav);
 }
 
 .neu-panel-sm {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--surface-shadow-sm);
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+  transition: border-color 200ms var(--ease-nav), background-color 240ms var(--ease-out-quint), box-shadow 200ms var(--ease-nav), color 200ms var(--ease-nav);
 }
 
 .neu-interactive:hover {
@@ -358,58 +408,159 @@
   box-shadow: var(--surface-shadow-hover);
 }
 
-.neu-interactive:active {
-  box-shadow: none;
-}
-
 .neu-inset {
   box-shadow: none;
 }
 
-.neu-inset:focus {
-  box-shadow: none;
+/* Floating frosted public navbar (inspired directly by teamcafeteria.com/2027 .nav) */
+.floating-nav {
+  background-color: var(--bg-nav-glass);
+  border: 1px solid var(--border-nav);
+  box-shadow: var(--nav-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
+  transition: background-color 320ms var(--ease-out-quint), border-color 260ms var(--ease-out-quint), box-shadow 260ms var(--ease-out-quint);
 }
 
-/* Crisp tactile button behavior (zero glow) */
+.topbar-surface {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+/* Crisp tactile button base */
 .btn-tactile {
   position: relative;
   overflow: hidden;
-  transition: transform 140ms var(--ease-out-quint), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-}
-
-.btn-tactile:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transition:
+    transform 150ms var(--ease-out-quint),
+    background-color 180ms var(--ease-nav),
+    border-color 180ms var(--ease-nav),
+    color 180ms var(--ease-nav),
+    box-shadow 180ms var(--ease-nav);
 }
 
 .btn-tactile:active:not(:disabled) {
-  transform: scale(0.985) translateY(0);
+  transform: scale(0.975);
 }
 
-.btn-secondary-neu {
-  box-shadow: none;
+/* Double-span vertical rolling bounce label (teamcafeteria.com/2027 .btn mechanic) */
+.roll-clip {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.25;
 }
 
-.btn-secondary-neu:hover:not(:disabled) {
-  border-color: var(--border-control);
+.roll-clip > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  will-change: transform;
 }
 
-.btn-secondary-neu:active:not(:disabled) {
-  background-color: var(--bg-surface-muted);
+.roll-clip > .roll-clone {
+  transform: translateY(115%);
 }
 
-/* Interactive table row refinement */
+@keyframes chayan-roll-out {
+  0%   { transform: translateY(0%); }
+  65%  { transform: translateY(-118%); }
+  85%  { transform: translateY(-106%); }
+  100% { transform: translateY(-115%); }
+}
+
+@keyframes chayan-roll-in {
+  0%   { transform: translateY(115%); }
+  58%  { transform: translateY(-8%); }
+  78%  { transform: translateY(4%); }
+  100% { transform: translateY(0%); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-roll:hover:not(:disabled) .roll-primary {
+    animation: chayan-roll-out 0.42s var(--ease-out-quint) forwards;
+  }
+
+  .btn-roll:hover:not(:disabled) .roll-clone {
+    animation: chayan-roll-in 0.42s var(--ease-out-quint) forwards;
+  }
+
+  .btn-roll:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+/* Interactive row highlight */
 .row-interactive {
-  transition: background-color 150ms ease;
+  transition: background-color 160ms var(--ease-nav), border-color 160ms var(--ease-nav);
 }
 
 .row-interactive:hover {
   background-color: var(--bg-surface-muted);
 }
 
-/* Flat editorial navigation underline (zero glow) */
+/* Hover-swap ranked data bar (inspired by teamcafeteria.com/2027 Ch 08 .tch .tr) */
+.ranked-bar-row {
+  position: relative;
+  transition: background-color 160ms var(--ease-nav);
+}
+
+.ranked-bar-row:hover {
+  background-color: var(--bg-surface-muted);
+}
+
+.ranked-bar-value {
+  grid-area: 1 / 1;
+  transition: opacity 130ms var(--ease-nav), transform 180ms var(--ease-out-quint);
+}
+
+.ranked-bar-detail {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: opacity 180ms var(--ease-nav) 70ms, transform 240ms var(--ease-out-quint) 60ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ranked-bar-row:hover .ranked-bar-value,
+  .ranked-bar-row:focus-visible .ranked-bar-value {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 110ms var(--ease-nav), transform 160ms var(--ease-out-quint);
+  }
+
+  .ranked-bar-row:hover .ranked-bar-detail,
+  .ranked-bar-row:focus-visible .ranked-bar-detail {
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 190ms var(--ease-nav) 85ms, transform 240ms var(--ease-out-quint) 70ms;
+  }
+}
+
+/* Spring chip micro-flip (teamcafeteria .use-case-chip inspired) */
+.chip-spring {
+  transition:
+    transform 260ms var(--ease-spring-chip),
+    background-color 180ms var(--ease-nav),
+    border-color 180ms var(--ease-nav),
+    color 180ms var(--ease-nav);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip-spring:hover {
+    transform: translateY(-1px);
+    background-color: var(--bg-selected);
+    border-color: var(--border-control);
+    color: var(--text-primary);
+  }
+}
+
+/* Editorial navigation underline */
 .nav-underline {
   position: relative;
-  transition: color 160ms ease;
+  transition: color 180ms var(--ease-nav);
 }
 
 .nav-underline::after {
@@ -418,12 +569,12 @@
   left: 0;
   right: 0;
   bottom: -2px;
-  height: 2px;
+  height: 1.5px;
   border-radius: 999px;
-  background-color: var(--accent-link);
+  background-color: var(--accent-soft);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 180ms var(--ease-out-quint);
+  transition: transform 240ms var(--ease-out-quint);
 }
 
 .nav-underline:hover::after,
@@ -432,28 +583,30 @@
   transform: scaleX(1);
 }
 
-.nav-underline[data-active="true"],
-.nav-underline[aria-current="page"] {
-  color: var(--accent-link);
-  font-weight: 500;
-}
-
-/* Higher border contrast for form controls sitting directly inside muted #540012 panels */
+/* High-contrast input borders when nested inside #540012 panels */
 .surface-muted-controls input,
 .surface-muted-controls select,
 .surface-muted-controls textarea {
   border-color: var(--border-control-muted);
 }
 
-/* Selective reward settle pulse ONLY on verified XP/level reward toast */
+/* Subtle dot-grid editorial canvas texture on homepage hero only */
+.hero-ambient-grid {
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 35%, transparent 100%);
+}
+
+/* Selective reward settle ONLY on verified XP/level reward toast */
 @keyframes rewardSettle {
   0% {
     opacity: 0;
-    transform: scale(0.96) translateY(6px);
+    transform: scale(0.95) translateY(-6px);
   }
   65% {
     opacity: 1;
-    transform: scale(1.01) translateY(0);
+    transform: scale(1.015) translateY(0);
   }
   100% {
     opacity: 1;
@@ -462,16 +615,7 @@
 }
 
 .animate-reward-settle {
-  animation: rewardSettle 280ms var(--ease-out-expo) both;
-}
-
-/* Flat opaque sticky surfaces (no glassmorphism/blur) */
-.header-surface {
-  background-color: var(--bg-canvas);
-}
-
-.topbar-surface {
-  background-color: var(--bg-surface);
+  animation: rewardSettle 300ms var(--ease-out-expo) both;
 }
 
 /* Mandatory reduced-motion fallback everywhere */
@@ -484,6 +628,21 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .btn-roll:hover .roll-primary,
+  .btn-roll:hover .roll-clone {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .ranked-bar-row:hover .ranked-bar-value {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ranked-bar-row:hover .ranked-bar-detail {
+    opacity: 0 !important;
   }
 }
 

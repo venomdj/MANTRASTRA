@@ -6,13 +6,14 @@ import { PublicLayout } from '../../components/layout/PublicLayout';
 import {
   Button,
   DemoBadge,
-  ProgressBar,
   SegmentedTabs,
   StatusTag,
 } from '../../components/ui/Primitives';
 import {
   CHAYAN_EASE,
+  MaskedReveal,
   ParallaxSurface,
+  RankedBarRow,
   Reveal,
   StaggerGroup,
   StaggerItem,
@@ -39,154 +40,184 @@ export function HomePage() {
 
   return (
     <PublicLayout>
-      {/* 1. Hero: Asymmetric editorial headline beside live interactive eligibility preview */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 pb-20 sm:pt-20 sm:pb-28">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: CHAYAN_EASE }}
-            className="lg:col-span-6 space-y-6"
-          >
-            <h1 className="text-[36px] sm:text-[48px] lg:text-[56px] font-semibold tracking-[-0.036em] leading-[1.06] text-[var(--ink)]">
-              Campus placements, structured for clarity.
-            </h1>
-            <p className="text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-[54ch]">
-              Discover the drives you qualify for, track preparation with a transparent readiness score, and follow every round from one workspace built for MMMUT.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button size="lg" onClick={() => navigate('/signup')}>
-                Get started
-              </Button>
-              <Button size="lg" variant="secondary" onClick={() => navigate('/login')}>
-                Log in
-              </Button>
+      {/* 1. Hero — Editorial display headline with masked reveal + live interactive preview */}
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="hero-ambient-grid pointer-events-none absolute inset-0 opacity-80"
+        />
+        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <h1 className="text-[40px] sm:text-[54px] lg:text-[62px] font-bold tracking-[-0.042em] leading-[1.03] text-[var(--text-primary)]">
+                <MaskedReveal delay={0.02}>Campus placements,</MaskedReveal>
+                <MaskedReveal delay={0.1}>structured for clarity.</MaskedReveal>
+              </h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.48, delay: 0.16, ease: CHAYAN_EASE }}
+                className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-[52ch]"
+              >
+                Discover every drive you qualify for, see exactly why any rule failed, prepare with a transparent readiness score, and coordinate campus rounds in one workspace for MMMUT.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.44, delay: 0.24, ease: CHAYAN_EASE }}
+                className="flex flex-wrap items-center gap-3 pt-1"
+              >
+                <Button size="lg" variant="primary" onClick={() => navigate('/signup')}>
+                  Get started
+                </Button>
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  onClick={() => {
+                    enterDemoRole('student');
+                    navigate('/student');
+                  }}
+                >
+                  Explore live demo
+                </Button>
+              </motion.div>
+
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4, delay: 0.34, ease: CHAYAN_EASE }}
+                className="text-sm text-[var(--text-muted)]"
+              >
+                Madan Mohan Malaviya University of Technology — portals for students, companies, and the T&amp;P team.
+              </motion.p>
             </div>
-            <p className="text-xs font-mono text-[var(--ink-muted)] tracking-tight">
-              Madan Mohan Malaviya University of Technology · Student, Company and T&amp;P portals
-            </p>
-          </motion.div>
 
-          <ParallaxSurface offset={18} className="lg:col-span-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: CHAYAN_EASE }}
-              className="neu-panel rounded-[16px] overflow-hidden"
-            >
-              <div className="px-5 py-4 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-muted)]/50">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[var(--ink)] truncate">
-                    {previewDrive?.role_title || 'Placement drive preview'}
-                  </p>
-                  <p className="text-xs text-[var(--ink-muted)] tabular-nums">
-                    {previewCompany?.name} · {previewDrive ? formatPackage(previewDrive.package) : ''} · Due {previewDrive ? formatShortDate(previewDrive.deadline) : ''}
-                  </p>
-                </div>
-                <DemoBadge />
-              </div>
-
-              <div className="p-5 sm:p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs font-medium text-[var(--ink-muted)]">
-                    Compare sample student record
-                  </span>
-                  <SegmentedTabs
-                    ariaLabel="Preview sample student"
-                    value={previewStudentId}
-                    onChange={setPreviewStudentId}
-                    options={[
-                      { value: 'stu-01', label: 'Aarav · 8.42' },
-                      { value: 'stu-03', label: 'Rohan · 6.75' },
-                    ]}
-                  />
+            <ParallaxSurface offset={16} className="lg:col-span-6">
+              <motion.div
+                initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.56, delay: 0.12, ease: CHAYAN_EASE }}
+                className="neu-panel rounded-[20px] overflow-hidden"
+              >
+                <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-surface-muted)]">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                      {previewDrive?.role_title || 'Placement drive preview'}
+                    </p>
+                    <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+                      {previewCompany?.name} · {previewDrive ? formatPackage(previewDrive.package) : ''} · Due {previewDrive ? formatShortDate(previewDrive.deadline) : ''}
+                    </p>
+                  </div>
+                  <DemoBadge />
                 </div>
 
-                {previewEligibility ? (
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={previewStudentId}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2, ease: CHAYAN_EASE }}
-                      className="space-y-3.5"
+                <div className="p-5 sm:p-6 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs font-medium text-[var(--text-muted)]">
+                      Switch sample student record
+                    </span>
+                    <SegmentedTabs
+                      ariaLabel="Preview sample student"
+                      value={previewStudentId}
+                      onChange={setPreviewStudentId}
+                      options={[
+                        { value: 'stu-01', label: 'Aarav (8.42)' },
+                        { value: 'stu-03', label: 'Rohan (6.75)' },
+                      ]}
+                    />
+                  </div>
+
+                  {previewEligibility ? (
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={previewStudentId}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2, ease: CHAYAN_EASE }}
+                        className="space-y-4"
+                      >
+                        <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--border-subtle)]">
+                          <div>
+                            <p className="text-sm font-semibold text-[var(--text-primary)]">
+                              {previewStudent.name}
+                            </p>
+                            <p className="text-xs text-[var(--text-muted)] tabular-nums">
+                              {previewStudent.branch}, Year {previewStudent.year}, {previewStudent.active_backlogs} active backlogs
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2.5">
+                            <span className="hidden sm:inline-block text-xs font-mono tabular-nums px-2.5 py-1 rounded-full bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">
+                              {Math.round(previewReadiness.total)}/100
+                            </span>
+                            <StatusTag status={previewEligibility.status} />
+                          </div>
+                        </div>
+
+                        <ul className="space-y-2.5">
+                          {previewEligibility.criteria.map((c) => (
+                            <li
+                              key={c.key}
+                              className="flex items-start gap-2.5 text-sm rounded-[10px] px-2.5 py-1.5 -mx-2.5 row-interactive"
+                            >
+                              {c.passed ? (
+                                <CheckCircle2
+                                  className="w-4 h-4 mt-0.5 text-[var(--success)] shrink-0"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <XCircle
+                                  className="w-4 h-4 mt-0.5 text-[var(--danger)] shrink-0"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span className="text-[var(--text-primary)] leading-snug">{c.explanation}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    </AnimatePresence>
+                  ) : null}
+
+                  <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs text-[var(--text-muted)]">
+                      Same four-condition rule runs across all three portals.
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      roll
+                      onClick={() => {
+                        enterDemoRole('student');
+                        navigate('/student/drives');
+                      }}
                     >
-                      <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--border)]">
-                        <div>
-                          <p className="text-sm font-semibold text-[var(--ink)]">
-                            {previewStudent.name}
-                          </p>
-                          <p className="text-xs text-[var(--ink-muted)] tabular-nums">
-                            {previewStudent.branch} · Year {previewStudent.year} ·{' '}
-                            <span className="whitespace-nowrap">Backlogs: {previewStudent.active_backlogs}</span>
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2.5">
-                          <span className="hidden sm:inline-block text-xs font-mono tabular-nums text-[var(--ink-muted)]">
-                            Score {Math.round(previewReadiness.total)}/100
-                          </span>
-                          <StatusTag status={previewEligibility.status} />
-                        </div>
-                      </div>
-
-                      <ul className="space-y-2.5">
-                        {previewEligibility.criteria.map((c) => (
-                          <li key={c.key} className="flex items-start gap-2.5 text-sm">
-                            {c.passed ? (
-                              <CheckCircle2
-                                className="w-4 h-4 mt-0.5 text-[var(--success)] shrink-0"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <XCircle
-                                className="w-4 h-4 mt-0.5 text-[var(--danger)] shrink-0"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span className="text-[var(--ink)] leading-snug">{c.explanation}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </motion.div>
-                  </AnimatePresence>
-                ) : null}
-
-                <div className="pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs text-[var(--ink-muted)]">
-                    Same four-condition rule runs across all three portals.
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      enterDemoRole('student');
-                      navigate('/student/drives');
-                    }}
-                  >
-                    Open Student demo
-                  </Button>
+                      Open drives
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          </ParallaxSurface>
+              </motion.div>
+            </ParallaxSurface>
+          </div>
         </div>
       </section>
 
-      {/* 2. Ecosystem overview: Clean editorial horizontal rows */}
-      <section id="product" className="border-t border-[var(--border)] bg-[var(--surface)]">
+      {/* 2. Ecosystem overview — clean tonal band + interactive rows */}
+      <section id="product" className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <Reveal className="lg:col-span-4 space-y-3">
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+              <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
                 Built for the friction points of campus placements
               </h2>
-              <p className="text-sm sm:text-[15px] text-[var(--ink-muted)] leading-relaxed">
+              <p className="text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
                 CHAYAN replaces scattered notices, manual eligibility sheets, and disconnected preparation notes with one shared operational record.
               </p>
             </Reveal>
 
-            <StaggerGroup className="lg:col-span-8 divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+            <StaggerGroup className="lg:col-span-8 divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
               {[
                 {
                   title: 'Missed opportunities and unclear criteria',
@@ -203,12 +234,12 @@ export function HomePage() {
               ].map((item) => (
                 <StaggerItem
                   key={item.title}
-                  className="py-6 px-2 -mx-2 rounded-[10px] grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 row-interactive"
+                  className="py-6 px-3 -mx-3 rounded-[14px] grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 row-interactive"
                 >
-                  <h3 className="sm:col-span-5 text-base font-semibold text-[var(--ink)]">
+                  <h3 className="sm:col-span-5 text-base font-semibold text-[var(--text-primary)]">
                     {item.title}
                   </h3>
-                  <p className="sm:col-span-7 text-sm sm:text-[15px] text-[var(--ink-muted)] leading-relaxed">
+                  <p className="sm:col-span-7 text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
                     {item.body}
                   </p>
                 </StaggerItem>
@@ -219,24 +250,25 @@ export function HomePage() {
       </section>
 
       {/* 3. Three portals ledger bands */}
-      <section id="roles" className="border-t border-[var(--border)]">
+      <section id="roles" className="border-t border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 space-y-10">
           <Reveal className="max-w-2xl space-y-2.5">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+            <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               Three distinct portals, one shared dataset
             </h2>
-            <p className="text-sm sm:text-[15px] text-[var(--ink-muted)]">
+            <p className="text-sm sm:text-[15px] text-[var(--text-muted)]">
               Updates made in one portal reflect immediately across the other two inside this local demo environment.
             </p>
           </Reveal>
 
-          <StaggerGroup className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+          <StaggerGroup className="space-y-3">
             {[
               {
                 role: 'student' as const,
                 title: 'Student',
                 summary:
                   'Maintain your academic profile, check every eligible and ineligible drive with exact reasons, apply once, track round updates, complete Readiness Quest milestones, and read moderated interview experiences.',
+                tags: ['Eligibility checks', 'Readiness Quest', 'Tracker'],
                 primary: 'Student sign up',
                 primaryTo: '/signup?role=student',
                 demoLabel: 'Preview Student',
@@ -246,6 +278,7 @@ export function HomePage() {
                 title: 'Company',
                 summary:
                   'Register your organisation for T&P verification, submit structured drive requests for review, inspect applicants restricted to your own drives, and share shortlist recommendations pending official confirmation.',
+                tags: ['Drive requests', 'Scoped applicants', 'Feedback'],
                 primary: 'Company sign up',
                 primaryTo: '/signup?role=company',
                 demoLabel: 'Preview Company',
@@ -255,6 +288,7 @@ export function HomePage() {
                 title: 'Admin / T&P',
                 summary:
                   'Provisioned access only. Verify companies, approve and publish drives, inspect eligibility previews, export applicant shortlists as CSV, confirm round results, moderate experiences, and monitor analytics.',
+                tags: ['CSV shortlists', 'Approvals', 'Automation log'],
                 primary: 'Admin log in',
                 primaryTo: '/login?role=admin',
                 demoLabel: 'Preview Admin',
@@ -262,22 +296,39 @@ export function HomePage() {
             ].map((entry) => (
               <StaggerItem
                 key={entry.role}
-                className="py-7 px-3 -mx-3 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start lg:items-center row-interactive"
+                className="neu-panel neu-interactive rounded-[16px] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start lg:items-center"
               >
-                <div className="lg:col-span-2">
-                  <h3 className="text-xl font-semibold text-[var(--ink)]">{entry.title}</h3>
+                <div className="lg:col-span-3 space-y-2.5">
+                  <h3 className="text-xl font-semibold text-[var(--text-primary)] tracking-[-0.02em]">
+                    {entry.title}
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {entry.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="chip-spring inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)] cursor-default"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <p className="lg:col-span-6 text-sm sm:text-[15px] text-[var(--ink-muted)] leading-relaxed">
+                <p className="lg:col-span-5 text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
                   {entry.summary}
                 </p>
-                <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full lg:max-w-[332px] lg:ml-auto">
-                  <Button size="sm" className="w-full" onClick={() => navigate(entry.primaryTo)}>
+                <div className="lg:col-span-4 flex flex-wrap sm:flex-nowrap gap-2.5 w-full lg:justify-end">
+                  <Button
+                    size="md"
+                    variant="editorial"
+                    className="flex-1 sm:flex-none"
+                    onClick={() => navigate(entry.primaryTo)}
+                  >
                     {entry.primary}
                   </Button>
                   <Button
-                    size="sm"
+                    size="md"
                     variant="secondary"
-                    className="w-full"
+                    className="flex-1 sm:flex-none"
                     onClick={() => {
                       enterDemoRole(entry.role);
                       navigate(`/${entry.role}`);
@@ -292,24 +343,24 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. Placement drive workflow: Parallel timelines */}
-      <section id="how-it-works" className="border-t border-[var(--border)] bg-[var(--surface)]">
+      {/* 4. Placement drive workflow: Parallel sequential timelines (real 01–05 sequence) */}
+      <section id="how-it-works" className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 space-y-10">
           <Reveal className="max-w-2xl space-y-2.5">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+            <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               How placement drives move through CHAYAN
             </h2>
-            <p className="text-sm sm:text-[15px] text-[var(--ink-muted)]">
-              Student progress and T&amp;P coordination stay aligned at each stage from publication to confirmed outcome.
+            <p className="text-sm sm:text-[15px] text-[var(--text-muted)]">
+              Student progress and T&amp;P coordination stay aligned at each step from publication to confirmed outcome.
             </p>
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
-            <Reveal className="space-y-5">
-              <h3 className="text-base font-semibold text-[var(--ink)] pb-3 border-b border-[var(--border)]">
+            <Reveal className="space-y-4">
+              <h3 className="text-base font-semibold text-[var(--text-primary)] pb-3 border-b border-[var(--border-subtle)]">
                 Student workflow
               </h3>
-              <ol className="space-y-4">
+              <ol className="space-y-1.5">
                 {[
                   ['Discover a drive', 'Browse open placement drives with clear package, deadline, and branch details.'],
                   ['Check eligibility', 'Review pass/fail output across CGPA, active backlogs, branch, and study year.'],
@@ -319,25 +370,25 @@ export function HomePage() {
                 ].map(([title, desc], i) => (
                   <li
                     key={title}
-                    className="grid grid-cols-[28px_1fr] gap-3 py-1.5 px-2 -mx-2 rounded-[8px] row-interactive"
+                    className="grid grid-cols-[36px_1fr] gap-3 py-2.5 px-3 -mx-3 rounded-[12px] row-interactive"
                   >
-                    <span className="text-xs font-mono font-medium text-[var(--ink-muted)] pt-0.5 tabular-nums">
-                      {i + 1}.
+                    <span className="text-xs font-mono font-semibold text-[var(--accent-link)] pt-0.5 tabular-nums">
+                      0{i + 1}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[var(--ink)]">{title}</p>
-                      <p className="text-sm text-[var(--ink-muted)] mt-0.5">{desc}</p>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
+                      <p className="text-sm text-[var(--text-muted)] mt-0.5">{desc}</p>
                     </div>
                   </li>
                 ))}
               </ol>
             </Reveal>
 
-            <Reveal delay={0.08} className="space-y-5">
-              <h3 className="text-base font-semibold text-[var(--ink)] pb-3 border-b border-[var(--border)]">
+            <Reveal delay={0.08} className="space-y-4">
+              <h3 className="text-base font-semibold text-[var(--text-primary)] pb-3 border-b border-[var(--border-subtle)]">
                 Admin / T&amp;P workflow
               </h3>
-              <ol className="space-y-4">
+              <ol className="space-y-1.5">
                 {[
                   ['Review and publish', 'Verify companies, edit submitted drive criteria, and control official publication.'],
                   ['Auto-filter eligible list', 'Compute eligible, ineligible, and incomplete-profile counts immediately.'],
@@ -347,14 +398,14 @@ export function HomePage() {
                 ].map(([title, desc], i) => (
                   <li
                     key={title}
-                    className="grid grid-cols-[28px_1fr] gap-3 py-1.5 px-2 -mx-2 rounded-[8px] row-interactive"
+                    className="grid grid-cols-[36px_1fr] gap-3 py-2.5 px-3 -mx-3 rounded-[12px] row-interactive"
                   >
-                    <span className="text-xs font-mono font-medium text-[var(--ink-muted)] pt-0.5 tabular-nums">
-                      {i + 1}.
+                    <span className="text-xs font-mono font-semibold text-[var(--accent-link)] pt-0.5 tabular-nums">
+                      0{i + 1}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[var(--ink)]">{title}</p>
-                      <p className="text-sm text-[var(--ink-muted)] mt-0.5">{desc}</p>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
+                      <p className="text-sm text-[var(--text-muted)] mt-0.5">{desc}</p>
                     </div>
                   </li>
                 ))}
@@ -364,71 +415,81 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. Readiness Quest: Weighted breakdown + XP rules table */}
-      <section className="border-t border-[var(--border)]">
+      {/* 5. Readiness Quest — Hover-swap ranked bars inspired by teamcafeteria.com/2027 Ch 08 */}
+      <section id="readiness" className="border-t border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <Reveal className="lg:col-span-6 space-y-6">
               <div className="space-y-2.5">
-                <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+                <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
                   Placement readiness built on real preparation
                 </h2>
-                <p className="text-sm sm:text-[15px] text-[var(--ink-muted)] leading-relaxed">
-                  Every Readiness Quest point maps to a verifiable action. The readiness score (0 to 100) shows how profile completeness, skills, mock interviews, and consistent activity add up.
+                <p className="text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
+                  Every Readiness Quest point maps to a verifiable action. Hover or focus any bar below to swap raw score for its weighted contribution.
                 </p>
               </div>
 
-              <div className="neu-panel rounded-[14px] p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between gap-2">
+              <div className="neu-panel rounded-[20px] p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
                   <div>
-                    <p className="text-xs text-[var(--ink-muted)]">
-                      Sample breakdown · {previewStudent.name}
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Sample breakdown for {previewStudent.name}
                     </p>
-                    <p className="text-3xl font-semibold text-[var(--ink)] tabular-nums tracking-[-0.03em] mt-0.5">
+                    <p className="text-3xl font-bold text-[var(--text-primary)] tabular-nums tracking-[-0.035em] mt-0.5">
                       {Math.round(previewReadiness.total)} / 100
                     </p>
                   </div>
                   <DemoBadge />
                 </div>
 
-                <div className="space-y-3">
-                  {[
-                    ['Skill tree (40%)', previewReadiness.skillTree.raw, `${previewReadiness.skillTree.weighted.toFixed(1)} pts`],
-                    ['Profile completeness (20%)', previewReadiness.profileCompleteness.raw, `${previewReadiness.profileCompleteness.weighted.toFixed(1)} pts`],
-                    ['Mock interview avg (25%)', previewReadiness.mockInterviewAvg.raw, `${previewReadiness.mockInterviewAvg.weighted.toFixed(1)} pts`],
-                    ['Active days last 30d (15%)', previewReadiness.activityLast30Days.raw, `${previewReadiness.activityLast30Days.weighted.toFixed(1)} pts`],
-                  ].map(([label, raw, weighted]) => (
-                    <div key={String(label)} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-[var(--ink)] font-medium">{label}</span>
-                        <span className="font-mono text-[var(--ink-muted)] tabular-nums">
-                          {Math.round(Number(raw))}/100 · {weighted}
-                        </span>
-                      </div>
-                      <ProgressBar value={Number(raw)} label={String(label)} />
-                    </div>
-                  ))}
+                <div className="space-y-1">
+                  <RankedBarRow
+                    highlight
+                    label="Skill tree (40% weight)"
+                    valueLabel={`${Math.round(previewReadiness.skillTree.raw)}%`}
+                    detailLabel={`+${previewReadiness.skillTree.weighted.toFixed(1)} pts`}
+                    ratio={previewReadiness.skillTree.raw / 100}
+                  />
+                  <RankedBarRow
+                    label="Mock interview avg (25% weight)"
+                    valueLabel={`${Math.round(previewReadiness.mockInterviewAvg.raw)}%`}
+                    detailLabel={`+${previewReadiness.mockInterviewAvg.weighted.toFixed(1)} pts`}
+                    ratio={previewReadiness.mockInterviewAvg.raw / 100}
+                  />
+                  <RankedBarRow
+                    label="Profile completeness (20% weight)"
+                    valueLabel={`${Math.round(previewReadiness.profileCompleteness.raw)}%`}
+                    detailLabel={`+${previewReadiness.profileCompleteness.weighted.toFixed(1)} pts`}
+                    ratio={previewReadiness.profileCompleteness.raw / 100}
+                  />
+                  <RankedBarRow
+                    label="Active days in last 30d (15% weight)"
+                    valueLabel={`${Math.round(previewReadiness.activityLast30Days.raw)}%`}
+                    detailLabel={`+${previewReadiness.activityLast30Days.weighted.toFixed(1)} pts`}
+                    ratio={previewReadiness.activityLast30Days.raw / 100}
+                  />
                 </div>
-                <p className="text-xs text-[var(--ink-muted)] pt-1">
-                  Weights: {READINESS_WEIGHTS.skillTree * 100}% skill tree + {READINESS_WEIGHTS.profileCompleteness * 100}% profile + {READINESS_WEIGHTS.mockInterviewAvg * 100}% mock interviews + {READINESS_WEIGHTS.activityLast30Days * 100}% activity.
+
+                <p className="text-xs text-[var(--text-muted)] pt-1">
+                  Formula: {READINESS_WEIGHTS.skillTree * 100}% skill tree + {READINESS_WEIGHTS.profileCompleteness * 100}% profile + {READINESS_WEIGHTS.mockInterviewAvg * 100}% mock interviews + {READINESS_WEIGHTS.activityLast30Days * 100}% activity.
                 </p>
               </div>
             </Reveal>
 
             <Reveal delay={0.08} className="lg:col-span-6 space-y-4">
-              <h3 className="text-base font-semibold text-[var(--ink)]">
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">
                 Proposed XP rules (daily cap: 150 XP)
               </h3>
-              <div className="neu-panel-sm overflow-x-auto rounded-[12px]">
+              <div className="neu-panel overflow-x-auto rounded-[16px]">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)]/55">
-                      <th className="py-3 px-4 font-medium text-[var(--ink-muted)]">Verified action</th>
-                      <th className="py-3 px-4 font-medium text-[var(--ink-muted)] text-right">XP</th>
-                      <th className="py-3 px-4 font-medium text-[var(--ink-muted)]">Safeguard</th>
+                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]">
+                      <th className="py-3.5 px-4 font-medium text-[var(--text-secondary)]">Verified action</th>
+                      <th className="py-3.5 px-4 font-medium text-[var(--text-secondary)] text-right">XP</th>
+                      <th className="py-3.5 px-4 font-medium text-[var(--text-secondary)]">Safeguard</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--border)]">
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
                     {[
                       ['Complete profile', XP_RULES.profileCompleted, 'Awarded once'],
                       ['Pass a skill-tree challenge', XP_RULES.skillChallengePassed, 'Once per skill node'],
@@ -437,16 +498,18 @@ export function HomePage() {
                       ['Share an interview experience', XP_RULES.experienceApproved, 'After Admin approval'],
                     ].map(([action, xp, guard]) => (
                       <tr key={String(action)} className="row-interactive">
-                        <td className="py-3 px-4 text-[var(--ink)]">{action}</td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium">{xp}</td>
-                        <td className="py-3 px-4 text-[var(--ink-muted)]">{guard}</td>
+                        <td className="py-3.5 px-4 text-[var(--text-primary)]">{action}</td>
+                        <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-[var(--accent-link)]">
+                          +{xp}
+                        </td>
+                        <td className="py-3.5 px-4 text-[var(--text-muted)]">{guard}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                Level formula: <span className="font-mono">1 + floor(total XP / 200)</span>. Season leaderboards rank XP earned in the current placement season so newcomers start on equal footing.
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                Level formula: <span className="font-mono text-[var(--text-secondary)]">1 + floor(total XP / 200)</span>. Season leaderboards rank XP earned in the current placement season so newcomers start on equal footing.
               </p>
             </Reveal>
           </div>
@@ -454,33 +517,33 @@ export function HomePage() {
       </section>
 
       {/* 6. Drive automation matrix */}
-      <section className="border-t border-[var(--border)] bg-[var(--surface)]">
+      <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 space-y-8">
           <Reveal className="max-w-2xl space-y-2.5">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+            <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               Drive automation mapped to everyday triggers
             </h2>
-            <p className="text-sm sm:text-[15px] text-[var(--ink-muted)]">
-              Simulated locally in this frontend demo using a shared activity log. Designed to connect directly to scheduled backend jobs in a later phase.
+            <p className="text-sm sm:text-[15px] text-[var(--text-muted)]">
+              Simulated locally in this frontend demo using a shared activity log. Ready to connect to Supabase triggers and scheduled jobs.
             </p>
           </Reveal>
 
           <Reveal>
-            <div className="neu-panel-sm overflow-x-auto rounded-[12px] bg-[var(--bg)]">
+            <div className="neu-panel overflow-x-auto rounded-[16px] bg-[var(--bg-canvas)]">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)]/55">
-                    <th className="py-3.5 px-4 font-medium text-[var(--ink-muted)]">Trigger</th>
-                    <th className="py-3.5 px-4 font-medium text-[var(--ink-muted)]">System action</th>
-                    <th className="py-3.5 px-4 font-medium text-[var(--ink-muted)]">Replaces</th>
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]">
+                    <th className="py-3.5 px-4 font-medium text-[var(--text-secondary)]">Trigger</th>
+                    <th className="py-3.5 px-4 font-medium text-[var(--text-secondary)]">System action</th>
+                    <th className="py-3.5 px-4 font-medium text-[var(--text-secondary)]">Replaces</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border)]">
+                <tbody className="divide-y divide-[var(--border-subtle)]">
                   {AUTOMATION_TRIGGERS.map((row) => (
                     <tr key={row.id} className="row-interactive">
-                      <td className="py-3.5 px-4 font-medium text-[var(--ink)]">{row.trigger}</td>
-                      <td className="py-3.5 px-4 text-[var(--ink)]">{row.action}</td>
-                      <td className="py-3.5 px-4 text-[var(--ink-muted)]">{row.replaces}</td>
+                      <td className="py-3.5 px-4 font-semibold text-[var(--text-primary)]">{row.trigger}</td>
+                      <td className="py-3.5 px-4 text-[var(--text-primary)]">{row.action}</td>
+                      <td className="py-3.5 px-4 text-[var(--text-muted)]">{row.replaces}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -491,15 +554,15 @@ export function HomePage() {
       </section>
 
       {/* 7. Governance and analytics transparency */}
-      <section className="border-t border-[var(--border)]">
+      <section className="border-t border-[var(--border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <Reveal className="lg:col-span-5">
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+              <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
                 One workspace where governance stays clear
               </h2>
             </Reveal>
-            <Reveal delay={0.08} className="lg:col-span-7 space-y-4 text-sm sm:text-[15px] text-[var(--ink-muted)] leading-relaxed">
+            <Reveal delay={0.08} className="lg:col-span-7 space-y-4 text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
               <p>
                 CHAYAN keeps company coordination structured without removing university oversight. Organisations submit drive requests, review only their own applicants, and send shortlist recommendations. Admin / T&amp;P retains final authority over verification, publication, official exports, and confirmed round outcomes.
               </p>
@@ -509,7 +572,7 @@ export function HomePage() {
               <div className="pt-2">
                 <Link
                   to="/about"
-                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink)] underline underline-offset-4 hover:opacity-80 transition-opacity"
+                  className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-link)] underline decoration-[var(--border-control)] underline-offset-4 hover:decoration-[var(--accent-link)] transition-colors"
                 >
                   <span>Read how the architecture maps to future backend integration</span>
                   <ArrowUpRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
@@ -520,26 +583,28 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 8. Closing CTA */}
-      <section className="border-t border-[var(--border)] bg-[var(--surface)]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
-          <Reveal className="max-w-2xl space-y-5">
-            <h2 className="text-2xl sm:text-4xl font-semibold text-[var(--ink)] tracking-[-0.03em]">
-              Explore CHAYAN across all three portals.
-            </h2>
-            <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-              Create a demo student or company profile, or enter any role preview directly. Admin / T&amp;P access is provisioned by the university.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button size="lg" onClick={() => navigate('/signup')}>
+      {/* 8. Closing CTA Band — tonal contrast block */}
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pb-8">
+        <Reveal>
+          <div className="neu-panel rounded-[24px] p-8 sm:p-12 lg:p-14 bg-[var(--bg-surface-muted)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div className="max-w-xl space-y-3">
+              <h2 className="text-2xl sm:text-[38px] font-bold text-[var(--text-primary)] tracking-[-0.035em] leading-[1.08]">
+                Explore CHAYAN across all three portals.
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                Create a demo student or company profile, or enter any role preview directly. Admin / T&amp;P access is provisioned by the university.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button size="lg" variant="primary" onClick={() => navigate('/signup')}>
                 Get started
               </Button>
               <Button size="lg" variant="secondary" onClick={() => navigate('/login?role=admin')}>
-                Admin / T&amp;P log in
+                Admin log in
               </Button>
             </div>
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
       </section>
     </PublicLayout>
   );

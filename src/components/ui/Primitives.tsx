@@ -20,39 +20,46 @@ import {
 import { useApp } from '../../context/AppContext';
 import { CHAYAN_EASE, CHAYAN_SPRING } from './Motion';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'editorial' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  /** Double-span rolling bounce hover inspired by teamcafeteria.com/2027 (defaults off on dense sm controls) */
+  roll?: boolean;
 }
 
 export function Button({
   variant = 'primary',
   size = 'md',
   loading = false,
+  roll,
   disabled,
   className = '',
   children,
   type = 'button',
   ...rest
 }: ButtonProps) {
+  const shouldRoll = (roll ?? size !== 'sm') && !loading && !disabled;
+
   const base =
-    'btn-tactile inline-flex items-center justify-center gap-2 rounded-[10px] font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none';
+    'btn-tactile inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none tracking-[-0.01em]';
 
   const sizes: Record<ButtonSize, string> = {
-    sm: 'px-3.5 py-2 text-xs min-h-[38px] sm:min-h-[34px]',
-    md: 'px-4 py-2.5 text-sm min-h-[44px] sm:min-h-[40px]',
-    lg: 'px-6 py-3 text-sm sm:text-base min-h-[48px]',
+    sm: 'px-3.5 py-2 text-xs min-h-[36px] sm:min-h-[34px]',
+    md: 'px-5 py-2.5 text-sm min-h-[44px] sm:min-h-[42px]',
+    lg: 'px-6 py-3.5 text-sm sm:text-[15px] min-h-[50px]',
   };
 
   const variants: Record<ButtonVariant, string> = {
     primary:
       'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)] border border-transparent hover:bg-[var(--accent-primary-hover)]',
+    editorial:
+      'bg-[var(--btn-editorial-bg)] text-[var(--btn-editorial-ink)] border border-transparent hover:bg-[var(--btn-editorial-hover)]',
     secondary:
-      'btn-secondary-neu bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-control)] hover:bg-[var(--bg-surface-muted)]',
+      'bg-transparent text-[var(--text-primary)] border border-[var(--border-control)] hover:bg-[var(--bg-surface-muted)] hover:border-[var(--accent-link)]',
     ghost:
       'bg-transparent text-[var(--text-primary)] border border-transparent hover:bg-[var(--bg-surface-muted)]',
     danger:
@@ -63,7 +70,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}
+      className={`${base} ${sizes[size]} ${variants[variant]} ${shouldRoll ? 'btn-roll' : ''} ${className}`}
       {...rest}
     >
       {loading ? (
@@ -72,7 +79,16 @@ export function Button({
           aria-hidden="true"
         />
       ) : null}
-      {children}
+      {shouldRoll ? (
+        <span className="roll-clip">
+          <span className="roll-primary">{children}</span>
+          <span className="roll-clone" aria-hidden="true">
+            {children}
+          </span>
+        </span>
+      ) : (
+        children
+      )}
     </button>
   );
 }
@@ -86,9 +102,9 @@ export function DemoBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-[var(--ink-muted)] border border-[var(--border)] bg-[var(--surface-muted)]/80 px-2 py-0.5 rounded-[6px] whitespace-nowrap shrink-0 tracking-tight ${className}`}
+      className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-[var(--ink-muted)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 tracking-tight ${className}`}
     >
-      <span className="w-1.5 h-1.5 rounded-[2px] bg-[var(--accent)] opacity-75" aria-hidden="true" />
+      <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-soft)]" aria-hidden="true" />
       {label}
     </span>
   );
@@ -155,7 +171,7 @@ export function StatusTag({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[7px] text-xs font-medium border whitespace-nowrap shrink-0 transition-colors ${toneClasses[resolved]} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 transition-colors ${toneClasses[resolved]} ${className}`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       {status}
@@ -197,7 +213,7 @@ export function Field({ label, hint, error, required, htmlFor, children }: Field
 }
 
 const controlBase =
-  'w-full rounded-[10px] border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-3.5 py-2.5 text-sm min-h-[44px] sm:min-h-[40px] transition-[border-color,background-color] duration-150 focus:border-[var(--focus-ring)] disabled:opacity-60 disabled:cursor-not-allowed';
+  'w-full rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] px-4 py-2.5 text-sm min-h-[44px] sm:min-h-[42px] transition-[border-color,background-color] duration-150 focus:border-[var(--focus-ring)] disabled:opacity-60 disabled:cursor-not-allowed';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -286,7 +302,7 @@ export function Textarea({
       rows={rows}
       required={required}
       aria-invalid={Boolean(error)}
-      className={`${controlBase} min-h-[88px] py-2.5 ${error ? 'border-[var(--danger)]' : ''} ${className}`}
+      className={`${controlBase} rounded-[14px] min-h-[88px] py-3 ${error ? 'border-[var(--danger)]' : ''} ${className}`}
       {...rest}
     />
   );
@@ -599,7 +615,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`neu-inset inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[var(--surface-muted)] border border-[var(--border)] ${className}`}
+      className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -610,8 +626,8 @@ export function SegmentedTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`relative px-3 py-1.5 text-xs sm:text-sm font-medium rounded-[7px] whitespace-nowrap shrink-0 cursor-pointer min-h-[36px] sm:min-h-[32px] transition-colors ${
-              active ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            className={`relative px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full whitespace-nowrap shrink-0 cursor-pointer min-h-[36px] sm:min-h-[32px] transition-colors ${
+              active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {active ? (
@@ -619,13 +635,13 @@ export function SegmentedTabs<T extends string>({
                 layoutId={`seg-${layoutGroupId}`}
                 transition={CHAYAN_SPRING}
                 aria-hidden="true"
-                className="neu-panel-sm absolute inset-0 rounded-[7px] pointer-events-none"
+                className="absolute inset-0 rounded-full bg-[var(--bg-surface)] border border-[var(--border-control)] shadow-[var(--surface-shadow-sm)] pointer-events-none"
               />
             ) : null}
             <span className="relative z-10 inline-flex items-center justify-center">
               {opt.label}
               {typeof opt.count === 'number' ? (
-                <span className="ml-1.5 tabular-nums font-mono text-[11px] text-[var(--ink-muted)]">
+                <span className="ml-1.5 tabular-nums font-mono text-[11px] text-[var(--text-muted)]">
                   ({opt.count})
                 </span>
               ) : null}
@@ -678,15 +694,15 @@ export function ToastViewport() {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-20 lg:bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col gap-2 sm:max-w-sm pointer-events-none no-print"
+      className="fixed top-[84px] right-4 left-4 sm:left-auto z-[60] flex flex-col gap-2 sm:max-w-sm pointer-events-none no-print"
     >
       <AnimatePresence>
         {toasts.map((t) => {
           const toneBorder =
             t.tone === 'success'
-              ? 'border-[var(--success)]/45'
+              ? 'border-[var(--success)]/50'
               : t.tone === 'warning'
-                ? 'border-[var(--warning)]/45'
+                ? 'border-[var(--warning)]/50'
                 : t.tone === 'danger'
                   ? 'border-dashed border-[var(--danger)]'
                   : t.tone === 'reward'
@@ -696,11 +712,11 @@ export function ToastViewport() {
             <motion.div
               key={t.id}
               role="status"
-              initial={{ opacity: 0, y: 12, scale: 0.97 }}
+              initial={{ opacity: 0, y: -10, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.97 }}
+              exit={{ opacity: 0, y: -6, scale: 0.97 }}
               transition={{ duration: 0.2, ease: CHAYAN_EASE }}
-              className={`neu-panel pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-[11px] border text-[var(--ink)] ${toneBorder} ${
+              className={`neu-panel pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-[14px] border text-[var(--ink)] ${toneBorder} ${
                 t.tone === 'reward' ? 'animate-reward-settle' : ''
               }`}
             >
@@ -756,8 +772,8 @@ export function StatMetric({
     <div
       className={
         elevated
-          ? 'neu-panel-sm neu-interactive rounded-[12px] p-4 space-y-1'
-          : 'space-y-1 group transition-transform duration-200 hover:-translate-y-0.5'
+          ? 'neu-panel-sm neu-interactive rounded-[14px] p-4 space-y-1'
+          : 'space-y-1'
       }
     >
       <p className="text-xs font-medium text-[var(--ink-muted)]">{label}</p>

@@ -3,10 +3,11 @@ import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 
 export const CHAYAN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const CHAYAN_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+export const CHAYAN_ROLLER: [number, number, number, number] = [0.65, 0, 0.35, 1];
 export const CHAYAN_SPRING = { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.9 };
 
 /**
- * Thin scroll-linked reading progress line pinned to the top edge of the viewport.
+ * Thin scroll-linked reading progress hairline pinned to the viewport top edge.
  */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
@@ -20,14 +21,40 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2px] bg-[var(--accent)] origin-left z-50 pointer-events-none no-print"
+      className="fixed top-0 left-0 right-0 h-[2px] bg-[var(--accent-soft)] origin-left z-50 pointer-events-none no-print"
     />
   );
 }
 
 /**
- * Scroll-triggered editorial entrance. Content stays accessible immediately if
- * animations are disabled or reduced motion is requested.
+ * Masked line/block headline reveal inspired by teamcafeteria.com/2027 (.w > .c).
+ * Uses clip-path + vertical translate (GPU composited, accessible).
+ */
+export function MaskedReveal({
+  children,
+  delay = 0,
+  className = '',
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <span className={`block overflow-hidden pb-[0.06em] -mb-[0.06em] ${className}`}>
+      <motion.span
+        className="block"
+        initial={{ y: '104%', opacity: 0.001 }}
+        animate={{ y: '0%', opacity: 1 }}
+        transition={{ duration: 0.56, delay, ease: CHAYAN_EASE }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+/**
+ * Scroll-triggered editorial entrance. Subtle vertical rise + opacity only.
  */
 export function Reveal({
   children,
@@ -44,8 +71,8 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.45, delay, ease: CHAYAN_EASE }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.38, delay, ease: CHAYAN_EASE }}
       className={className}
     >
       {children}
@@ -59,7 +86,7 @@ export function Reveal({
 export function StaggerGroup({
   children,
   className = '',
-  stagger = 0.055,
+  stagger = 0.05,
 }: {
   children: ReactNode;
   className?: string;
@@ -108,11 +135,67 @@ export function StaggerItem({
 }
 
 /**
+ * Hover-swap ranked data bar inspired by teamcafeteria.com/2027 Chapter 08 (.tch .tr).
+ * Shows the crisp bar + primary value at rest; hovering or focusing swaps the
+ * readout cleanly to the detailed breakdown without cluttering the row.
+ */
+export function RankedBarRow({
+  label,
+  valueLabel,
+  detailLabel,
+  ratio,
+  highlight = false,
+  className = '',
+}: {
+  label: string;
+  valueLabel: string;
+  detailLabel: string;
+  ratio: number;
+  highlight?: boolean;
+  className?: string;
+}) {
+  const clamped = Math.max(0.02, Math.min(1, ratio));
+  return (
+    <div
+      tabIndex={0}
+      className={`ranked-bar-row group rounded-[10px] px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] ${className}`}
+      aria-label={`${label}: ${valueLabel} (${detailLabel})`}
+    >
+      <div className="flex items-center justify-between gap-4 text-sm">
+        <span className={`truncate ${highlight ? 'font-semibold text-[var(--text-primary)]' : 'font-medium text-[var(--text-primary)]'}`}>
+          {label}
+        </span>
+        <span className="inline-grid items-center justify-items-end font-mono text-xs sm:text-[13px] tabular-nums shrink-0 min-w-[116px]">
+          <span className="ranked-bar-value font-semibold text-[var(--text-primary)]">
+            {valueLabel}
+          </span>
+          <span className="ranked-bar-detail text-[var(--accent-link)] font-medium">
+            {detailLabel}
+          </span>
+        </span>
+      </div>
+      <div className="mt-2 h-[3px] w-full rounded-full bg-[var(--border-subtle)] overflow-hidden">
+        <motion.div
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: clamped }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.58, ease: CHAYAN_EASE }}
+          style={{ transformOrigin: 'left center' }}
+          className={`h-full w-full rounded-full ${
+            highlight ? 'bg-[var(--accent-primary)]' : 'bg-[var(--accent-soft)]'
+          }`}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
  * Subtle scroll-linked parallax wrapper for focal product previews.
  */
 export function ParallaxSurface({
   children,
-  offset = 24,
+  offset = 20,
   className = '',
 }: {
   children: ReactNode;
