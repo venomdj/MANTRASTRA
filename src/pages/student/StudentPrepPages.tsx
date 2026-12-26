@@ -3,7 +3,6 @@ import { CheckCircle2, Lock, Trophy } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import {
   Button,
-  DemoBadge,
   Dialog,
   PageHeader,
   ProgressBar,
@@ -48,7 +47,6 @@ export function StudentPreparationPage() {
       <PageHeader
         title="Readiness & preparation"
         description="Readiness score = 40% skill tree + 20% profile completeness + 25% mock interview average + 15% activity (last 30 days)."
-        meta={<DemoBadge />}
       />
 
       {/* Formula Breakdown */}
@@ -220,7 +218,6 @@ export function StudentQuestsPage() {
       <PageHeader
         title="Quests & XP ledger"
         description={`Verified preparation quests earn XP once. Daily XP cap is ${DAILY_XP_CAP} XP; level = 1 + floor(total XP / 200).`}
-        meta={<DemoBadge />}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
@@ -368,7 +365,6 @@ export function StudentLeaderboardPage() {
       <PageHeader
         title="Season leaderboard"
         description={`Ranked by verified XP earned in season ${state.season}. All student accounts shown are fictional demo records.`}
-        meta={<DemoBadge label="Sample standings" />}
         actions={
           <div className="w-52">
             <Select aria-label="Filter leaderboard by branch" value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>

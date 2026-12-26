@@ -3,7 +3,6 @@ import { AlertCircle, FileText, Trash2, Upload } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import {
   Button,
-  DemoBadge,
   Input,
   PageHeader,
   ProgressBar,
@@ -103,7 +102,6 @@ export function StudentProfilePage() {
       <PageHeader
         title="Student profile"
         description="Branch, year, CGPA and active backlogs directly drive eligibility checks across every placement drive."
-        meta={<DemoBadge />}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

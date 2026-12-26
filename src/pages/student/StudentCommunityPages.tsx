@@ -4,7 +4,6 @@ import { Bell, LogOut } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import {
   Button,
-  DemoBadge,
   EmptyState,
   Input,
   PageHeader,
@@ -66,7 +65,6 @@ export function StudentExperiencesPage() {
       <PageHeader
         title="Interview experiences"
         description={`Only Admin/T&P approved entries appear publicly. Authors receive +${XP_RULES.experienceApproved} XP once after moderation approval.`}
-        meta={<DemoBadge />}
         actions={
           <Button onClick={() => setTab('submit')}>Share experience</Button>
         }
@@ -196,7 +194,6 @@ export function NotificationsCenterPage({ roleLabel }: { roleLabel: string }) {
       <PageHeader
         title="Notifications"
         description={`In-app demo notices for your ${roleLabel} account (${unread} unread).`}
-        meta={<DemoBadge />}
         actions={
           unread > 0 ? (
             <Button variant="secondary" size="sm" onClick={markAllNotificationsRead}>

@@ -5,7 +5,6 @@ import { PublicLayout } from '../../components/layout/PublicLayout';
 import {
   Button,
   Checkbox,
-  DemoBadge,
   Input,
   SegmentedTabs,
   Select,
@@ -87,7 +86,6 @@ export function LoginPage() {
               <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
                 Log in to CHAYAN
               </h1>
-              <DemoBadge label="Demo auth" />
             </div>
             <p className="text-sm text-[var(--ink-muted)]">
               Choose your role to enter the local frontend preview. Production authentication connects later via Supabase Auth.
@@ -319,7 +317,6 @@ export function SignupPage() {
             <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
               Create a CHAYAN account
             </h1>
-            <DemoBadge label="Demo signup" />
           </div>
           <p className="text-sm text-[var(--ink-muted)]">
             Public registration is open for Students and Companies in demo mode. Admin / T&amp;P accounts are provisioned internally.

@@ -14,7 +14,6 @@ import { AppShell, BackLink } from '../../components/layout/AppShell';
 import {
   Button,
   ConfirmDialog,
-  DemoBadge,
   Dialog,
   EmptyState,
   Input,
@@ -88,7 +87,6 @@ export function AdminDashboard() {
       <PageHeader
         title="Admin / T&P overview"
         description="Unified placement operations across student records, company verification, drive publishing and reporting."
-        meta={<DemoBadge />}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => navigate('/admin/reports')}>
@@ -191,7 +189,6 @@ export function AdminStudentsPage() {
       <PageHeader
         title="Student directory"
         description={`${students.length} fictional student records matched. Showing operational fields only.`}
-        meta={<DemoBadge />}
       />
 
       <div className="flex flex-col md:flex-row gap-3 mb-5">
@@ -274,7 +271,6 @@ export function AdminCompaniesPage() {
       <PageHeader
         title="Companies & verification"
         description="Verify registered organisations before they can submit placement drive requests."
-        meta={<DemoBadge />}
       />
 
       <div className="divide-y divide-[var(--border)] neu-panel-sm rounded-[12px] overflow-hidden">
@@ -359,7 +355,6 @@ export function AdminDrivesPage() {
       <PageHeader
         title="Drive management"
         description="Review company submissions, publish approved drives, inspect eligibility counts and close applications."
-        meta={<DemoBadge />}
         actions={<Button onClick={() => navigate('/admin/drives/new')}>Create drive</Button>}
       />
 

@@ -4,7 +4,6 @@ import { CheckCircle2, Search, XCircle } from 'lucide-react';
 import { AppShell, BackLink } from '../../components/layout/AppShell';
 import {
   Button,
-  DemoBadge,
   EmptyState,
   PageHeader,
   SegmentedTabs,
@@ -89,7 +88,6 @@ export function StudentDrivesPage() {
       <PageHeader
         title="Placement drives"
         description="Every drive evaluates CGPA, active backlogs, branch and study year against your saved profile."
-        meta={<DemoBadge />}
       />
 
       <div className="space-y-4 mb-6">
@@ -272,7 +270,6 @@ export function StudentDriveDetailPage() {
         meta={
           <div className="flex flex-wrap items-center gap-2">
             <StatusTag status={getDriveDisplayStatus(drive)} />
-            <DemoBadge />
           </div>
         }
         actions={

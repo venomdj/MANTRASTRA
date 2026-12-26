@@ -93,23 +93,6 @@ export function Button({
   );
 }
 
-export function DemoBadge({
-  label = 'Demo data',
-  className = '',
-}: {
-  label?: string;
-  className?: string;
-}) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-[var(--ink-muted)] border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${className}`}
-    >
-      <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-soft)]" aria-hidden="true" />
-      {label}
-    </span>
-  );
-}
-
 export type StatusTone = 'success' | 'warning' | 'danger' | 'neutral' | 'accent';
 
 const STATUS_TONE_MAP: Record<string, StatusTone> = {

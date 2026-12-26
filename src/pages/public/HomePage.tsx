@@ -5,7 +5,6 @@ import { ArrowUpRight, CheckCircle2, XCircle } from 'lucide-react';
 import { PublicLayout } from '../../components/layout/PublicLayout';
 import {
   Button,
-  DemoBadge,
   SegmentedTabs,
   StatusTag,
 } from '../../components/ui/Primitives';
@@ -96,7 +95,6 @@ export function HomePage() {
                       {previewCompany?.name} · {previewDrive ? formatPackage(previewDrive.package) : ''} · Due {previewDrive ? formatShortDate(previewDrive.deadline) : ''}
                     </p>
                   </div>
-                  <DemoBadge />
                 </div>
 
                 <div className="p-5 sm:p-6 space-y-5">
@@ -412,7 +410,6 @@ export function HomePage() {
                       {Math.round(previewReadiness.total)} / 100
                     </p>
                   </div>
-                  <DemoBadge />
                 </div>
 
                 <div className="space-y-1">

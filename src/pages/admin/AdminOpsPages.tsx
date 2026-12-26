@@ -15,7 +15,6 @@ import { Download, Play } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import {
   Button,
-  DemoBadge,
   Dialog,
   EmptyState,
   Input,
@@ -95,7 +94,6 @@ export function AdminApplicationsPage() {
       <PageHeader
         title="Applications & round results"
         description="Official shortlist status is separate from company recommendations. Confirming a round result updates student trackers and notifications."
-        meta={<DemoBadge />}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={handleExport} disabled={rows.length === 0}>
@@ -210,7 +208,6 @@ export function AdminExperiencesPage() {
       <PageHeader
         title="Experience moderation"
         description={`Approving an interview experience publishes it to the student bank and awards +${XP_RULES.experienceApproved} XP once to the author.`}
-        meta={<DemoBadge />}
       />
 
       <div className="mb-6">
@@ -307,7 +304,6 @@ export function AdminAutomationPage() {
       <PageHeader
         title="Automation engine"
         description="Trigger-based workflow overview simulated in the local demo store. Scheduled background jobs and email delivery are not active yet."
-        meta={<DemoBadge label="Simulation only" />}
         actions={
           <div className="w-64">
             <Select aria-label="Target drive for simulation" value={selectedDriveId} onChange={(e) => setSelectedDriveId(e.target.value)}>
@@ -400,7 +396,6 @@ export function AdminAnalyticsPage() {
       <PageHeader
         title="Placement analytics"
         description="Calculated live from the local fictional demo dataset (30 students, 5 drives, 3 companies)."
-        meta={<DemoBadge label="Sample metrics" />}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -523,7 +518,6 @@ export function AdminReportsPage() {
       <PageHeader
         title="Reports & CSV export"
         description={`Preview period: Season ${state.season} (demo data only, not an official university placement report).`}
-        meta={<DemoBadge label="Demo preview" />}
         actions={
           <Button onClick={handleDownload}>
             <Download className="w-4 h-4" aria-hidden="true" />
@@ -595,7 +589,6 @@ export function AdminNotificationsPage() {
       <PageHeader
         title="Notices & notifications"
         description="Simulate targeted in-app demo notices across students or registered companies."
-        meta={<DemoBadge />}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

@@ -13,7 +13,6 @@ import { AlertTriangle, Building2, FileText, Search, Upload } from 'lucide-react
 import { AppShell, BackLink } from '../../components/layout/AppShell';
 import {
   Button,
-  DemoBadge,
   Dialog,
   EmptyState,
   Input,
@@ -80,7 +79,6 @@ export function CompanyDashboard() {
         meta={
           <div className="flex flex-wrap items-center gap-2">
             <StatusTag status={currentCompany.verification_status} />
-            <DemoBadge />
           </div>
         }
         actions={
@@ -277,7 +275,6 @@ export function CompanyDrivesPage() {
       <PageHeader
         title="Company drives"
         description="Only drives submitted by your organisation appear here."
-        meta={<DemoBadge />}
         actions={
           <Button disabled={!isVerified} onClick={() => navigate('/company/drives/new')}>
             Submit drive request
@@ -594,7 +591,6 @@ export function CompanyApplicantsPage() {
       <PageHeader
         title="Applicants (own drives)"
         description="Shows only students who applied to your organisation's drives. Recommendations still require Admin/T&P confirmation."
-        meta={<DemoBadge />}
       />
 
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
@@ -745,7 +741,6 @@ export function CompanyAnalyticsPage() {
       <PageHeader
         title="Company analytics"
         description="Hiring funnel metrics scoped strictly to your organisation's own drives."
-        meta={<DemoBadge label="Sample data" />}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

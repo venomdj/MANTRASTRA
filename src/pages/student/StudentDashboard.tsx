@@ -4,7 +4,6 @@ import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import {
   Button,
-  DemoBadge,
   PageHeader,
   ProgressBar,
   SectionHeading,
@@ -130,7 +129,6 @@ export function StudentDashboard() {
       <PageHeader
         title="Overview"
         description={`${currentUser.branch || 'Branch not set'} · ${currentUser.year ? `Year ${currentUser.year}` : 'Year not set'} · Roll ${currentUser.roll_no || 'Not set'}`}
-        meta={<DemoBadge />}
         actions={
           <Button onClick={() => navigate('/student/drives')}>Browse drives</Button>
         }

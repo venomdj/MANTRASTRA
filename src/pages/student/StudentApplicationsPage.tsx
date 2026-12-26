@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { AppShell } from '../../components/layout/AppShell';
 import {
   Button,
-  DemoBadge,
   Dialog,
   EmptyState,
   PageHeader,
@@ -34,7 +33,6 @@ export function StudentApplicationsPage() {
       <PageHeader
         title="Application tracker"
         description="Official status values are updated by Admin/T&P confirmation. Students cannot modify official outcomes."
-        meta={<DemoBadge />}
       />
 
       {myApps.length === 0 ? (
