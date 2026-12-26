@@ -396,21 +396,21 @@ export function HomePage() {
             ].map((entry) => (
               <StaggerItem
                 key={entry.role}
-                className="neu-panel neu-interactive rounded-[16px] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start lg:items-center"
+                className="neu-panel neu-interactive rounded-[16px] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-[minmax(0,176px)_minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,220px)_minmax(0,1fr)_auto] gap-5 lg:gap-8 items-start lg:items-center"
               >
-                <div className="lg:col-span-3">
+                <div>
                   <h3 className="text-xl font-semibold text-[var(--text-primary)] tracking-[-0.02em]">
                     {entry.title}
                   </h3>
                 </div>
-                <p className="lg:col-span-5 text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
                   {entry.summary}
                 </p>
-                <div className="lg:col-span-4 flex flex-wrap sm:flex-nowrap gap-2.5 w-full lg:justify-end">
+                <div className="grid grid-cols-1 sm:grid-cols-[178px_178px] gap-2.5 w-full sm:w-auto lg:justify-self-end">
                   <Button
                     size="md"
                     variant="editorial"
-                    className="flex-1 sm:flex-none"
+                    className="w-full"
                     onClick={() => navigate(entry.primaryTo)}
                   >
                     {entry.primary}
@@ -418,7 +418,7 @@ export function HomePage() {
                   <Button
                     size="md"
                     variant="secondary"
-                    className="flex-1 sm:flex-none"
+                    className="w-full"
                     onClick={() => {
                       enterDemoRole(entry.role);
                       navigate(`/${entry.role}`);
