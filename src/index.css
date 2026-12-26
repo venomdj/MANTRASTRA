@@ -1,0 +1,494 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * CHAYAN Design System
+ * Local licensed webfonts stored in /public/fonts/:
+ *   - Inter Variable (optical size axis: Display + Text proportions, SIL OFL 1.1)
+ *   - JetBrains Mono Variable (technical IDs and tabular data, SIL OFL 1.1)
+ * Note: Apple SF Pro is not redistributed here due to Apple font licensing terms
+ * restricting third-party web embedding.
+ *
+ * Colour System:
+ *   Day Theme:   Arctic Ice (cool blue institutional palette)
+ *   Night Theme: Cherry Cola (deep dark red institutional palette)
+ */
+
+@font-face {
+  font-family: "CHAYAN Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext-opsz-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "CHAYAN Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-opsz-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "CHAYAN Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --font-sans: "CHAYAN Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "CHAYAN Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "CHAYAN Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* =========================================================
+     Day Theme — Arctic Ice
+     Source palette: #0B2A3D, #104E6F, #1E7EA0, #4DB6D6, #A9E4F7, #E6F8FF
+     ========================================================= */
+
+  /* Surfaces — 60% Arctic Ice canvas */
+  --bg-canvas: #E6F8FF;
+  --bg-surface: #F4FCFF;
+  --bg-surface-muted: #D3EFFB;
+  --bg-selected: #A9E4F7;
+  --bg-nav-strong: #0B2A3D;
+
+  /* Typography */
+  --text-primary: #0B2A3D;
+  --text-secondary: #104E6F;
+  --text-muted: #335A70;
+
+  /* Borders & Dividers */
+  --border-subtle: #B8DCEB;
+  --border-control: #5B8BA3;
+  --border-control-muted: #497A94;
+
+  /* Brand & Interactive */
+  --accent-primary: #1E7EA0;
+  --accent-primary-hover: #104E6F;
+  --accent-primary-ink: #FFFFFF;
+  --accent-soft: #4DB6D6;
+  --accent-link: #104E6F;
+  --focus-ring: #104E6F;
+
+  /* Semantic Status (distinct from brand blue) */
+  --status-success: #126B53;
+  --status-success-bg: #D7F3EA;
+  --status-warning: #8A5200;
+  --status-warning-bg: #FCEFD3;
+  --status-danger: #A61C31;
+  --status-danger-bg: #FBE2E6;
+  --status-danger-ink: #FFFFFF;
+  --status-info: #104E6F;
+  --status-info-bg: #A9E4F7;
+
+  /* Charts (Recharts) */
+  --chart-1: #104E6F;
+  --chart-2: #1E7EA0;
+  --chart-3: #4DB6D6;
+  --chart-4: #0B2A3D;
+  --chart-5: #126B53;
+  --chart-grid: #B8DCEB;
+  --chart-axis: #335A70;
+  --chart-tooltip-bg: #F4FCFF;
+  --chart-tooltip-border: #5B8BA3;
+
+  /* Component aliases mapped to Arctic Ice tokens */
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-muted: var(--bg-surface-muted);
+  --surface-hover: #C2E9F7;
+  --ink: var(--text-primary);
+  --ink-muted: var(--text-muted);
+  --border: var(--border-subtle);
+  --border-strong: var(--border-control);
+  --accent: var(--accent-primary);
+  --accent-hover: var(--accent-primary-hover);
+  --accent-ink: var(--accent-primary-ink);
+  --accent-subtle: var(--bg-selected);
+  --neutral-accent: var(--accent-soft);
+
+  /* Strong institutional sidebar */
+  --sidebar-bg: var(--bg-nav-strong);
+  --sidebar-ink: #E6F8FF;
+  --sidebar-muted: #A9D8EA;
+  --sidebar-active: #104E6F;
+  --sidebar-active-ink: #FFFFFF;
+  --sidebar-active-border: #4DB6D6;
+  --sidebar-border: #1C516F;
+  --sidebar-badge-bg: #A9E4F7;
+  --sidebar-badge-ink: #0B2A3D;
+
+  --success: var(--status-success);
+  --success-ink: var(--status-success);
+  --success-bg: var(--status-success-bg);
+  --warning: var(--status-warning);
+  --warning-bg: var(--status-warning-bg);
+  --danger: var(--status-danger);
+  --danger-ink: var(--status-danger-ink);
+  --danger-bg: var(--status-danger-bg);
+  --info: var(--status-info);
+  --info-bg: var(--status-info-bg);
+
+  /* Crisp flat/editorial elevation (zero glow, zero outer bloom) */
+  --surface-shadow: 0 1px 2px rgba(11, 42, 61, 0.06);
+  --surface-shadow-sm: 0 1px 2px rgba(11, 42, 61, 0.05);
+  --surface-shadow-hover: 0 2px 6px rgba(11, 42, 61, 0.09);
+  --overlay-scrim: rgba(11, 42, 61, 0.52);
+
+  /* Motion Timing Curves */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-tactile: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* =========================================================
+     Night Theme — Cherry Cola
+     Source palette: #2B010B, #540012, #8F001A, #D4193C, #FF6B7A, #FFE7EA
+     ========================================================= */
+
+  /* Surfaces — 60% Black Cherry canvas, 30% Burgundy structure */
+  --bg-canvas: #2B010B;
+  --bg-surface: #3D020F;
+  --bg-surface-muted: #540012;
+  --bg-selected: #8F001A;
+  --bg-nav-strong: #200008;
+
+  /* Typography */
+  --text-primary: #FFE7EA;
+  --text-secondary: #F7CFD5;
+  --text-muted: #D4B0B6;
+
+  /* Borders & Dividers */
+  --border-subtle: #6A1023;
+  --border-control: #AE4A5D;
+  --border-control-muted: #C05A6E;
+
+  /* Brand & Interactive (10% vivid accent — crisp & flat, NO glow) */
+  --accent-primary: #D4193C;
+  --accent-primary-hover: #B81433;
+  --accent-primary-ink: #FFFFFF;
+  --accent-soft: #FF6B7A;
+  --accent-link: #FF6B7A;
+  --focus-ring: #FF6B7A;
+
+  /* Semantic Status (distinct hues + icons + labels to separate from brand red) */
+  --status-success: #6EE7B7;
+  --status-success-bg: #143326;
+  --status-warning: #FCD34D;
+  --status-warning-bg: #3D2A06;
+  --status-danger: #FF8A98;
+  --status-danger-bg: #540012;
+  --status-danger-ink: #2B010B;
+  --status-info: #7DD3FC;
+  --status-info-bg: #0E2F42;
+
+  /* Charts (Recharts) */
+  --chart-1: #FF6B7A;
+  --chart-2: #D4193C;
+  --chart-3: #FFE7EA;
+  --chart-4: #7DD3FC;
+  --chart-5: #6EE7B7;
+  --chart-grid: #6A1023;
+  --chart-axis: #D4B0B6;
+  --chart-tooltip-bg: #3D020F;
+  --chart-tooltip-border: #AE4A5D;
+
+  /* Component aliases mapped to Cherry Cola tokens */
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-muted: var(--bg-surface-muted);
+  --surface-hover: #6B0A1E;
+  --ink: var(--text-primary);
+  --ink-muted: var(--text-muted);
+  --border: var(--border-subtle);
+  --border-strong: var(--border-control);
+  --accent: var(--accent-primary);
+  --accent-hover: var(--accent-primary-hover);
+  --accent-ink: var(--accent-primary-ink);
+  --accent-subtle: var(--bg-selected);
+  --neutral-accent: var(--accent-soft);
+
+  /* Deeper frame sidebar */
+  --sidebar-bg: var(--bg-nav-strong);
+  --sidebar-ink: #FFE7EA;
+  --sidebar-muted: #D4B0B6;
+  --sidebar-active: #540012;
+  --sidebar-active-ink: #FFE7EA;
+  --sidebar-active-border: #A84457;
+  --sidebar-border: #6A1023;
+  --sidebar-badge-bg: #D4193C;
+  --sidebar-badge-ink: #FFFFFF;
+
+  --success: var(--status-success);
+  --success-ink: var(--status-success);
+  --success-bg: var(--status-success-bg);
+  --warning: var(--status-warning);
+  --warning-bg: var(--status-warning-bg);
+  --danger: var(--status-danger);
+  --danger-ink: var(--status-danger-ink);
+  --danger-bg: var(--status-danger-bg);
+  --info: var(--status-info);
+  --info-bg: var(--status-info-bg);
+
+  /* Crisp flat/editorial elevation (zero glow, zero outer bloom) */
+  --surface-shadow: 0 1px 3px rgba(10, 0, 3, 0.36);
+  --surface-shadow-sm: 0 1px 2px rgba(10, 0, 3, 0.28);
+  --surface-shadow-hover: 0 2px 6px rgba(10, 0, 3, 0.44);
+  --overlay-scrim: rgba(16, 0, 4, 0.72);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    scrollbar-color: var(--border-control) var(--bg-canvas);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    line-height: 1.56;
+    overflow-x: clip;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  .dark body {
+    letter-spacing: 0.004em;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background-color: var(--bg-selected);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Match autofill backgrounds to active theme */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: var(--text-primary);
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-surface) inset;
+    box-shadow: 0 0 0 1000px var(--bg-surface) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Theme-matched scrollbars */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--border-control);
+    border-radius: 999px;
+    border: 2px solid var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp flat editorial panel surfaces (no outer bloom, no glassmorphism) */
+.neu-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--surface-shadow);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+}
+
+.neu-panel-sm {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--surface-shadow-sm);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+}
+
+.neu-interactive:hover {
+  border-color: var(--border-control);
+  box-shadow: var(--surface-shadow-hover);
+}
+
+.neu-interactive:active {
+  box-shadow: none;
+}
+
+.neu-inset {
+  box-shadow: none;
+}
+
+.neu-inset:focus {
+  box-shadow: none;
+}
+
+/* Crisp tactile button behavior (zero glow) */
+.btn-tactile {
+  position: relative;
+  overflow: hidden;
+  transition: transform 140ms var(--ease-out-quint), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.985) translateY(0);
+}
+
+.btn-secondary-neu {
+  box-shadow: none;
+}
+
+.btn-secondary-neu:hover:not(:disabled) {
+  border-color: var(--border-control);
+}
+
+.btn-secondary-neu:active:not(:disabled) {
+  background-color: var(--bg-surface-muted);
+}
+
+/* Interactive table row refinement */
+.row-interactive {
+  transition: background-color 150ms ease;
+}
+
+.row-interactive:hover {
+  background-color: var(--bg-surface-muted);
+}
+
+/* Flat editorial navigation underline (zero glow) */
+.nav-underline {
+  position: relative;
+  transition: color 160ms ease;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--accent-link);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 180ms var(--ease-out-quint);
+}
+
+.nav-underline:hover::after,
+.nav-underline[aria-current="page"]::after,
+.nav-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+.nav-underline[data-active="true"],
+.nav-underline[aria-current="page"] {
+  color: var(--accent-link);
+  font-weight: 500;
+}
+
+/* Higher border contrast for form controls sitting directly inside muted #540012 panels */
+.surface-muted-controls input,
+.surface-muted-controls select,
+.surface-muted-controls textarea {
+  border-color: var(--border-control-muted);
+}
+
+/* Selective reward settle pulse ONLY on verified XP/level reward toast */
+@keyframes rewardSettle {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.01) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-reward-settle {
+  animation: rewardSettle 280ms var(--ease-out-expo) both;
+}
+
+/* Flat opaque sticky surfaces (no glassmorphism/blur) */
+.header-surface {
+  background-color: var(--bg-canvas);
+}
+
+.topbar-surface {
+  background-color: var(--bg-surface);
+}
+
+/* Mandatory reduced-motion fallback everywhere */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

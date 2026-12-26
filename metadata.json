@@ -1,0 +1,6 @@
+{
+  "name": "CHAYAN",
+  "description": "Unified placement readiness and drive management platform for Madan Mohan Malaviya University of Technology (MMMUT).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
