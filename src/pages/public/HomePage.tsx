@@ -140,6 +140,21 @@ export function HomePage() {
       <ChapterJumper />
       {/* 1. Centered full-viewspace editorial hero */}
       <section className="relative overflow-hidden bg-[var(--bg-canvas)]">
+        <img
+          src="/images/mmmut-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[center_58%] opacity-[0.26] dark:opacity-[0.22] saturate-[0.82]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, color-mix(in srgb, var(--bg-canvas) 78%, transparent) 0%, color-mix(in srgb, var(--bg-canvas) 22%, transparent) 38%, color-mix(in srgb, var(--bg-canvas) 30%, transparent) 72%, var(--bg-canvas) 100%)',
+          }}
+        />
         <div className="hero-ambient" aria-hidden="true" />
         <div className="relative z-10 w-full min-h-[calc(100svh-112px)] px-4 sm:px-6 lg:px-10 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
           <RubberbandScroll intensity={0.85} className="w-full flex flex-col items-center gap-8 sm:gap-10">
