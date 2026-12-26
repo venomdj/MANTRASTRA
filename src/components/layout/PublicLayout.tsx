@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useApp } from '../../context/AppContext';
 import { ChayanWordmark } from '../ui/Brand';
-import { CHAYAN_EASE, CHAYAN_RUBBER, PageTransition, ScrollProgressBar } from '../ui/Motion';
+import { CHAYAN_EASE, CHAYAN_RUBBER, FluidWaveDivider, PageTransition, ScrollProgressBar } from '../ui/Motion';
 import { Button } from '../ui/Primitives';
 
 export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
@@ -53,12 +53,14 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { session } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
     const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
       if (location.pathname !== '/') {
         setActiveSection(null);
         return;
@@ -115,14 +117,26 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
   const portalHref = session ? `/${session.role}` : '/signup';
 
+  const handleNavPointerMove = (e: PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    e.currentTarget.style.setProperty('--nav-mx', `${x.toFixed(1)}%`);
+    e.currentTarget.style.setProperty('--nav-my', `${y.toFixed(1)}%`);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
       <ScrollProgressBar />
 
-      {/* Floating frosted neumorphic header bar spanning full viewport width */}
+      {/* Floating thick liquid-glass header bar spanning full viewport width */}
       <div className="sticky top-3 z-40 px-2 sm:px-4 lg:px-5 pointer-events-none">
-        <header className="floating-nav pointer-events-auto w-full rounded-[16px] px-3.5 sm:px-5 lg:px-6">
-          <div className="h-14 flex items-center justify-between gap-3">
+        <header
+          data-scrolled={isScrolled ? 'true' : 'false'}
+          onPointerMove={handleNavPointerMove}
+          className="floating-nav pointer-events-auto w-full rounded-[22px] px-4 sm:px-6 lg:px-8"
+        >
+          <div className="relative z-10 h-[72px] sm:h-[80px] flex items-center justify-between gap-4">
             <Link
               to="/"
               className="inline-flex items-center whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 pl-0.5"
@@ -154,7 +168,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     onFocus={() => setHoveredNav(link.label)}
                     onBlur={() => setHoveredNav(null)}
                     onClick={() => handleNavClick(link.href)}
-                    className={`relative px-3.5 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`relative px-4 py-2 rounded-full text-[14px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       isCurrent || isActiveSection || hoveredNav === link.label
                         ? 'text-[var(--text-primary)]'
                         : 'text-[var(--text-muted)]'
@@ -177,18 +191,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2 shrink-0">
               <ThemeToggleButton compact />
               <Button
-                size="sm"
+                size="md"
                 variant="secondary"
-                className="hidden sm:inline-flex min-h-9 px-4"
+                className="hidden sm:inline-flex min-h-10 px-5"
                 onClick={() => navigate('/login')}
               >
                 Log in
               </Button>
               <Button
-                size="sm"
+                size="md"
                 variant="editorial"
-                roll
-                className="hidden sm:inline-flex min-h-9 px-4"
+                className="hidden sm:inline-flex min-h-10 px-5"
                 onClick={() => navigate(portalHref)}
               >
                 {session ? 'Open portal' : 'Get started'}
@@ -259,7 +272,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <PageTransition routeKey={location.pathname}>{children}</PageTransition>
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-12">
+      <FluidWaveDivider from="var(--bg-canvas)" to="var(--bg-surface)" />
+      <footer className="bg-[var(--bg-surface)]">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-14">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
             <div className="md:col-span-5 space-y-3">

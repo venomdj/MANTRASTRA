@@ -1,32 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, CheckCircle2, XCircle } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { PublicLayout } from '../../components/layout/PublicLayout';
-import {
-  Button,
-  SegmentedTabs,
-  StatusTag,
-} from '../../components/ui/Primitives';
+import { Button } from '../../components/ui/Primitives';
 import {
   CHAYAN_EASE,
   CHAYAN_RUBBER,
-  HeroDepth,
+  FluidWaveDivider,
   MaskedReveal,
   RankedBarRow,
   Reveal,
   RubberbandScroll,
+  SectionFlow,
   StaggerGroup,
   StaggerItem,
 } from '../../components/ui/Motion';
 import { useApp } from '../../context/AppContext';
 import { AUTOMATION_TRIGGERS, READINESS_WEIGHTS, XP_RULES } from '../../domain/constants';
-import {
-  calculateEligibility,
-  computeStudentReadiness,
-  formatPackage,
-  formatShortDate,
-} from '../../domain/calculations';
+import { computeStudentReadiness } from '../../domain/calculations';
 
 const CHAPTERS = [
   { id: 'product', name: 'Product' },
@@ -84,7 +76,7 @@ function ChapterJumper() {
       initial={reduce ? false : { opacity: 0, y: -12, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={reduce ? { duration: 0 } : CHAYAN_RUBBER}
-      className="no-print neu-panel-sm hidden lg:flex fixed top-[84px] right-4 sm:right-6 lg:right-8 z-30 items-center gap-1 rounded-full bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs"
+      className="no-print neu-panel-sm hidden lg:flex fixed top-[108px] right-4 sm:right-6 lg:right-8 z-30 items-center gap-1 rounded-full bg-[var(--bg-surface)]/92 backdrop-blur-md px-3.5 py-1.5 text-xs"
     >
       <span className="relative h-4 w-24 overflow-hidden text-[var(--text-primary)]" aria-hidden="true">
         <AnimatePresence initial={false}>
@@ -139,175 +131,57 @@ function ChapterJumper() {
 export function HomePage() {
   const navigate = useNavigate();
   const { state, enterDemoRole } = useApp();
-  const [previewStudentId, setPreviewStudentId] = useState<'stu-01' | 'stu-03'>('stu-01');
 
-  const previewDrive = state.drives.find((d) => d.id === 'drv-01') || state.drives[0];
-  const previewCompany = state.companies.find((c) => c.id === previewDrive?.company_id);
-  const previewStudent = state.profiles.find((p) => p.id === previewStudentId) || state.profiles[0];
-  const previewEligibility = previewDrive ? calculateEligibility(previewStudent, previewDrive) : null;
+  const previewStudent = state.profiles.find((p) => p.id === 'stu-01') || state.profiles[0];
   const previewReadiness = computeStudentReadiness(previewStudent, state.skill_nodes.length);
 
   return (
     <PublicLayout>
       <ChapterJumper />
-      {/* 1. Hero — Editorial headline beside live interactive eligibility preview */}
-      <section className="relative">
-        <div className="w-full px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
-          <RubberbandScroll intensity={0.75}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
-            <div className="lg:col-span-5 xl:col-span-5 space-y-6">
-              <h1 className="text-[40px] sm:text-[50px] lg:text-[46px] xl:text-[58px] 2xl:text-[68px] font-semibold tracking-[-0.03em] leading-[1.04] text-[var(--text-primary)]">
-                <MaskedReveal delay={0.02}>Campus placements,</MaskedReveal>
-                <MaskedReveal delay={0.1}>structured for clarity</MaskedReveal>
-              </h1>
+      {/* 1. Centered full-viewspace editorial hero */}
+      <section className="relative overflow-hidden bg-[var(--bg-canvas)]">
+        <div className="hero-ambient" aria-hidden="true" />
+        <div className="relative z-10 w-full min-h-[calc(100svh-112px)] px-4 sm:px-6 lg:px-10 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
+          <RubberbandScroll intensity={0.85} className="w-full flex flex-col items-center gap-8 sm:gap-10">
+            <h1 className="w-full max-w-[16ch] sm:max-w-none mx-auto text-[clamp(2.65rem,7.2vw,6.8rem)] font-semibold tracking-[-0.038em] leading-[0.98] text-[var(--text-primary)] text-balance">
+              <MaskedReveal delay={0.04}>Campus placements,</MaskedReveal>
+              <MaskedReveal delay={0.14}>structured for clarity</MaskedReveal>
+            </h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.14, ease: CHAYAN_EASE }}
-                className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-[60ch]"
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.72, delay: 0.24, ease: CHAYAN_EASE }}
+              className="text-base sm:text-lg lg:text-xl text-[var(--text-muted)] leading-relaxed max-w-[62ch] mx-auto"
+            >
+              Discover every drive you qualify for, see exactly why any rule failed, prepare with a transparent readiness score, and coordinate campus rounds in one workspace for MMMUT.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 14, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.68, delay: 0.34, ease: CHAYAN_EASE }}
+              className="pt-2 flex justify-center"
+            >
+              <Button
+                size="lg"
+                variant="primary"
+                className="px-10 py-4 text-base min-h-14 shadow-[var(--surface-shadow)]"
+                onClick={() => navigate('/signup')}
               >
-                Discover every drive you qualify for, see exactly why any rule failed, prepare with a transparent readiness score, and coordinate campus rounds in one workspace for MMMUT.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.22, ease: CHAYAN_EASE }}
-                className="flex flex-wrap items-center gap-3 pt-1"
-              >
-                <Button size="lg" variant="primary" onClick={() => navigate('/signup')}>
-                  Get started
-                </Button>
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  onClick={() => {
-                    enterDemoRole('student');
-                    navigate('/student');
-                  }}
-                >
-                  Explore live demo
-                </Button>
-              </motion.div>
-            </div>
-
-            <div className="lg:col-span-7 xl:col-span-7">
-              <HeroDepth>
-              <motion.div
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.56, delay: 0.12, ease: CHAYAN_EASE }}
-                className="neu-panel rounded-[20px] overflow-hidden"
-              >
-                <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-surface-muted)]">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
-                      {previewDrive?.role_title || 'Placement drive preview'}
-                    </p>
-                    <p className="text-xs text-[var(--text-secondary)] tabular-nums">
-                      {previewCompany?.name} · {previewDrive ? formatPackage(previewDrive.package) : ''} · Due {previewDrive ? formatShortDate(previewDrive.deadline) : ''}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-5 sm:p-6 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs font-medium text-[var(--text-muted)]">
-                      Switch sample student record
-                    </span>
-                    <SegmentedTabs
-                      ariaLabel="Preview sample student"
-                      value={previewStudentId}
-                      onChange={setPreviewStudentId}
-                      options={[
-                        { value: 'stu-01', label: 'Aarav (8.42)' },
-                        { value: 'stu-03', label: 'Rohan (6.75)' },
-                      ]}
-                    />
-                  </div>
-
-                  {previewEligibility ? (
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={previewStudentId}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.2, ease: CHAYAN_EASE }}
-                        className="space-y-4"
-                      >
-                        <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--border-subtle)]">
-                          <div>
-                            <p className="text-sm font-semibold text-[var(--text-primary)]">
-                              {previewStudent.name}
-                            </p>
-                            <p className="text-xs text-[var(--text-muted)] tabular-nums">
-                              {previewStudent.branch}, Year {previewStudent.year}, {previewStudent.active_backlogs} active backlogs
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2.5">
-                            <span className="hidden sm:inline-block text-xs font-mono tabular-nums px-2.5 py-1 rounded-full bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">
-                              {Math.round(previewReadiness.total)}/100
-                            </span>
-                            <StatusTag status={previewEligibility.status} />
-                          </div>
-                        </div>
-
-                        <ul className="space-y-2.5">
-                          {previewEligibility.criteria.map((c) => (
-                            <li
-                              key={c.key}
-                              className="neu-inset-sm flex items-start gap-2.5 text-sm rounded-[12px] px-3 py-2 bg-[var(--bg-canvas)]/55 row-interactive"
-                            >
-                              {c.passed ? (
-                                <CheckCircle2
-                                  className="w-4 h-4 mt-0.5 text-[var(--success)] shrink-0"
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <XCircle
-                                  className="w-4 h-4 mt-0.5 text-[var(--danger)] shrink-0"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <span className="text-[var(--text-primary)] leading-snug">{c.explanation}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    </AnimatePresence>
-                  ) : null}
-
-                  <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs text-[var(--text-muted)]">
-                      Same four-condition rule runs across all three portals
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      roll
-                      onClick={() => {
-                        enterDemoRole('student');
-                        navigate('/student/drives');
-                      }}
-                    >
-                      Open drives
-                    </Button>
-                  </div>
-                </div>
-              </motion.div>
-              </HeroDepth>
-            </div>
-          </div>
+                Get started
+              </Button>
+            </motion.div>
           </RubberbandScroll>
         </div>
       </section>
 
+      <FluidWaveDivider from="var(--bg-canvas)" to="var(--bg-surface)" />
+
       {/* 2. Ecosystem overview — clean tonal band + interactive rows */}
-      <section id="product" className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <RubberbandScroll intensity={0.9}>
+      <section id="product" className="relative bg-[var(--bg-surface)]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <SectionFlow intensity={0.85}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <Reveal className="lg:col-span-4 space-y-3">
               <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
@@ -347,14 +221,16 @@ export function HomePage() {
               ))}
             </StaggerGroup>
           </div>
-          </RubberbandScroll>
+          </SectionFlow>
         </div>
       </section>
 
+      <FluidWaveDivider from="var(--bg-surface)" to="var(--bg-canvas)" flip />
+
       {/* 3. Three portals ledger bands */}
-      <section id="roles" className="border-t border-[var(--border-subtle)]">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <RubberbandScroll intensity={1} className="space-y-8">
+      <section id="roles" className="relative bg-[var(--bg-canvas)]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <SectionFlow intensity={0.9} className="space-y-8">
           <Reveal className="max-w-3xl space-y-2.5">
             <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               Three distinct portals, one shared dataset
@@ -430,14 +306,16 @@ export function HomePage() {
               </StaggerItem>
             ))}
           </StaggerGroup>
-          </RubberbandScroll>
+          </SectionFlow>
         </div>
       </section>
 
+      <FluidWaveDivider from="var(--bg-canvas)" to="var(--bg-surface)" />
+
       {/* 4. Placement drive workflow: Parallel sequential timelines (real 01–05 sequence) */}
-      <section id="how-it-works" className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <RubberbandScroll intensity={0.95} className="space-y-8">
+      <section id="how-it-works" className="relative bg-[var(--bg-surface)]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <SectionFlow intensity={0.85} className="space-y-8">
           <Reveal className="max-w-3xl space-y-2.5">
             <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               How placement drives move through CHAYAN
@@ -504,14 +382,16 @@ export function HomePage() {
               </ol>
             </Reveal>
           </div>
-          </RubberbandScroll>
+          </SectionFlow>
         </div>
       </section>
 
-      {/* 5. Readiness Quest — Hover-swap ranked bars inspired by teamcafeteria.com/2027 Ch 08 */}
-      <section id="readiness" className="border-t border-[var(--border-subtle)]">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <RubberbandScroll intensity={1}>
+      <FluidWaveDivider from="var(--bg-surface)" to="var(--bg-canvas)" flip />
+
+      {/* 5. Readiness Quest — Hover-swap ranked bars */}
+      <section id="readiness" className="relative bg-[var(--bg-canvas)]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <SectionFlow intensity={0.9}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <Reveal className="lg:col-span-6 space-y-6">
               <div className="space-y-2.5">
@@ -606,14 +486,16 @@ export function HomePage() {
               </p>
             </Reveal>
           </div>
-          </RubberbandScroll>
+          </SectionFlow>
         </div>
       </section>
 
+      <FluidWaveDivider from="var(--bg-canvas)" to="var(--bg-surface)" />
+
       {/* 6. Drive automation matrix */}
-      <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <RubberbandScroll intensity={0.9} className="space-y-8">
+      <section className="relative bg-[var(--bg-surface)]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <SectionFlow intensity={0.85} className="space-y-8">
           <Reveal className="max-w-3xl space-y-2.5">
             <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
               Drive automation mapped to everyday triggers
@@ -645,14 +527,16 @@ export function HomePage() {
               </table>
             </div>
           </Reveal>
-          </RubberbandScroll>
+          </SectionFlow>
         </div>
       </section>
 
+      <FluidWaveDivider from="var(--bg-surface)" to="var(--bg-canvas)" flip />
+
       {/* 7. Governance and analytics transparency */}
-      <section className="border-t border-[var(--border-subtle)]">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <RubberbandScroll intensity={0.85}>
+      <section className="relative bg-[var(--bg-canvas)]">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <SectionFlow intensity={0.8}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <Reveal className="lg:col-span-5">
               <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
@@ -677,13 +561,13 @@ export function HomePage() {
               </div>
             </Reveal>
           </div>
-          </RubberbandScroll>
+          </SectionFlow>
         </div>
       </section>
 
       {/* 8. Closing CTA Band — tonal contrast block */}
-      <section className="w-full px-4 sm:px-6 lg:px-8 pb-8">
-        <RubberbandScroll intensity={0.75}>
+      <section className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-12 bg-[var(--bg-canvas)]">
+        <SectionFlow intensity={0.75}>
         <Reveal>
           <div className="neu-panel rounded-[24px] p-8 sm:p-12 lg:p-14 bg-[var(--bg-surface-muted)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-2xl space-y-3">
@@ -704,7 +588,7 @@ export function HomePage() {
             </div>
           </div>
         </Reveal>
-        </RubberbandScroll>
+        </SectionFlow>
       </section>
     </PublicLayout>
   );

@@ -1,32 +1,33 @@
-import { type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 
 export const CHAYAN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const CHAYAN_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const CHAYAN_ROLLER: [number, number, number, number] = [0.65, 0, 0.35, 1];
-export const CHAYAN_SPRING = { duration: 0.22, ease: CHAYAN_EASE };
+export const CHAYAN_SPRING = { duration: 0.28, ease: CHAYAN_EASE };
+/** Silky fluid spring for toggles, pills, and floating chrome */
 export const CHAYAN_RUBBER = {
   type: 'spring' as const,
-  stiffness: 420,
-  damping: 20,
-  mass: 0.8,
+  stiffness: 250,
+  damping: 25,
+  mass: 0.88,
 };
 export const CHAYAN_RUBBER_SOFT = {
   type: 'spring' as const,
-  stiffness: 240,
-  damping: 22,
-  mass: 0.9,
+  stiffness: 150,
+  damping: 26,
+  mass: 1,
 };
 
 /**
- * Thin scroll-linked reading progress hairline with elastic rubberband settle.
+ * Thin scroll-linked reading progress hairline with smooth fluid settle.
  */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 18,
-    mass: 0.55,
+    stiffness: 180,
+    damping: 24,
+    mass: 0.6,
     restDelta: 0.001,
   });
 
@@ -34,14 +35,13 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2px] bg-[var(--accent-soft)] origin-left z-50 pointer-events-none no-print"
+      className="fixed top-0 left-0 right-0 h-[2.5px] bg-[var(--accent-soft)] origin-left z-50 pointer-events-none no-print"
     />
   );
 }
 
 /**
- * Masked line/block headline reveal inspired by teamcafeteria.com/2027 (.w > .c).
- * Uses clip-path + vertical translate (GPU composited, accessible).
+ * Masked line/block headline reveal.
  */
 export function MaskedReveal({
   children,
@@ -53,12 +53,12 @@ export function MaskedReveal({
   className?: string;
 }) {
   return (
-    <span className={`block overflow-hidden pb-[0.06em] -mb-[0.06em] ${className}`}>
+    <span className={`block overflow-hidden pb-[0.08em] -mb-[0.08em] ${className}`}>
       <motion.span
         className="block"
-        initial={{ y: '104%', opacity: 0.001 }}
+        initial={{ y: '108%', opacity: 0.001 }}
         animate={{ y: '0%', opacity: 1 }}
-        transition={{ duration: 0.55, delay, ease: CHAYAN_EASE }}
+        transition={{ duration: 0.82, delay, ease: CHAYAN_EASE }}
       >
         {children}
       </motion.span>
@@ -67,12 +67,12 @@ export function MaskedReveal({
 }
 
 /**
- * Scroll-triggered editorial entrance. Subtle vertical rise + opacity only.
+ * Smooth scroll-triggered editorial entrance.
  */
 export function Reveal({
   children,
   delay = 0,
-  y = 18,
+  y = 22,
   className = '',
 }: {
   children: ReactNode;
@@ -84,8 +84,8 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.38, delay, ease: CHAYAN_EASE }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.66, delay, ease: CHAYAN_EASE }}
       className={className}
     >
       {children}
@@ -99,7 +99,7 @@ export function Reveal({
 export function StaggerGroup({
   children,
   className = '',
-  stagger = 0.05,
+  stagger = 0.065,
 }: {
   children: ReactNode;
   className?: string;
@@ -109,7 +109,7 @@ export function StaggerGroup({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 0.1 }}
       variants={{
         hidden: {},
         visible: {
@@ -133,11 +133,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 12 },
+        hidden: { opacity: 0, y: 18 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.36, ease: CHAYAN_EASE },
+          transition: { duration: 0.56, ease: CHAYAN_EASE },
         },
       }}
       className={className}
@@ -148,9 +148,7 @@ export function StaggerItem({
 }
 
 /**
- * Hover-swap ranked data bar inspired by teamcafeteria.com/2027 Chapter 08 (.tch .tr).
- * Shows the crisp bar + primary value at rest; hovering or focusing swaps the
- * readout cleanly to the detailed breakdown without cluttering the row.
+ * Hover-swap ranked data bar.
  */
 export function RankedBarRow({
   label,
@@ -192,7 +190,7 @@ export function RankedBarRow({
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: clamped }}
           viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.58, ease: CHAYAN_EASE }}
+          transition={{ duration: 0.72, ease: CHAYAN_EASE }}
           style={{ transformOrigin: 'left center' }}
           className={`h-full w-full rounded-full ${
             highlight ? 'bg-[var(--accent-primary)]' : 'bg-[var(--accent-soft)]'
@@ -204,7 +202,7 @@ export function RankedBarRow({
 }
 
 /**
- * Static container wrapper (parallax removed per unslop motion guidelines).
+ * Static container wrapper.
  */
 export function ParallaxSurface({
   children,
@@ -218,7 +216,7 @@ export function ParallaxSurface({
 }
 
 /**
- * Restrained route transition wrapper so page navigation feels cohesive without lag.
+ * Smooth route transition wrapper.
  */
 export function PageTransition({
   routeKey,
@@ -232,9 +230,9 @@ export function PageTransition({
   return (
     <motion.div
       key={routeKey}
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: CHAYAN_EASE }}
+      transition={{ duration: 0.4, ease: CHAYAN_EASE }}
       className={className}
     >
       {children}
@@ -242,19 +240,141 @@ export function PageTransition({
   );
 }
 
-/** Gentle elastic scroll-linked depth (16px max either way). Static under reduced motion. */
+/** Smooth elastic scroll-linked depth. Static under reduced motion. */
 export function HeroDepth({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
-  const rawY = useTransform(scrollY, [0, 640], [14, -18]);
+  const rawY = useTransform(scrollY, [0, 680], [0, -28]);
   const y = useSpring(rawY, CHAYAN_RUBBER_SOFT);
   return <motion.div style={{ y: reduce ? 0 : y }}>{children}</motion.div>;
 }
 
 /**
+ * Organic scroll-reactive wave/arc divider replacing plain border walls between sections.
+ * Gently flexes vertically as it scrolls across the viewport.
+ */
+export function FluidWaveDivider({
+  from,
+  to,
+  flip = false,
+}: {
+  from: string;
+  to: string;
+  flip?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.9,
+  });
+  const scaleY = useTransform(smoothProgress, [0, 0.5, 1], [1.28, 0.72, 1.18]);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      style={{ backgroundColor: from }}
+      className="relative w-full h-14 sm:h-20 lg:h-24 overflow-hidden -my-px select-none pointer-events-none"
+    >
+      <motion.div
+        style={{
+          scaleY: reduce ? 1 : scaleY,
+          transformOrigin: 'bottom center',
+        }}
+        className="w-full h-full"
+      >
+        <svg
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          className={`block w-full h-full ${flip ? '-scale-x-100' : ''}`}
+        >
+          <path
+            d="M0,74 C240,12 480,118 760,64 C1020,16 1240,98 1440,54 L1440,120 L0,120 Z"
+            style={{ fill: to }}
+          />
+          <path
+            d="M0,84 C260,32 520,112 780,68 C1040,26 1250,94 1440,62"
+            fill="none"
+            style={{ stroke: 'var(--accent-soft)', opacity: 0.22 }}
+            strokeWidth="1.5"
+          />
+        </svg>
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Combined smooth scroll-curtain entrance + silky velocity rubberband lag.
+ * Gives every section an organic flow as you scroll down or back up.
+ * Never wrap sticky/fixed ancestors.
+ */
+export function SectionFlow({
+  children,
+  className = '',
+  intensity = 1,
+}: {
+  children: ReactNode;
+  className?: string;
+  intensity?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'start 58%'],
+  });
+  const smoothEnter = useSpring(scrollYProgress, {
+    stiffness: 115,
+    damping: 26,
+    mass: 0.9,
+  });
+  const enterY = useTransform(smoothEnter, [0, 1], [38 * intensity, 0]);
+  const enterOpacity = useTransform(smoothEnter, [0, 0.7, 1], [0.28, 0.88, 1]);
+  const enterScale = useTransform(smoothEnter, [0, 1], [0.985, 1]);
+
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, {
+    stiffness: 120,
+    damping: 28,
+    mass: 0.95,
+  });
+  const lagY = useTransform(smoothVelocity, [-2600, 0, 2600], [9 * intensity, 0, -9 * intensity]);
+  const skewY = useTransform(smoothVelocity, [-2600, 0, 2600], [0.26 * intensity, 0, -0.26 * intensity]);
+  const combinedY = useTransform(() => enterY.get() + lagY.get());
+
+  if (reduce) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{
+        y: combinedY,
+        opacity: enterOpacity,
+        scale: enterScale,
+        skewY,
+        transformOrigin: 'center center',
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
  * Velocity-driven rubberband elastic response for scrolling up and down.
- * Applies a subtle spring-damped lag and tilt proportional to scroll velocity,
- * settling cleanly back to rest. Never wrap sticky/fixed ancestors.
+ * Never wrap sticky/fixed ancestors.
  */
 export function RubberbandScroll({
   children,
@@ -269,17 +389,12 @@ export function RubberbandScroll({
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
   const smoothVelocity = useSpring(scrollVelocity, {
-    stiffness: 220,
-    damping: 22,
-    mass: 0.65,
+    stiffness: 125,
+    damping: 26,
+    mass: 0.9,
   });
-  const y = useTransform(smoothVelocity, [-2400, 0, 2400], [12 * intensity, 0, -12 * intensity]);
-  const skewY = useTransform(smoothVelocity, [-2400, 0, 2400], [0.42 * intensity, 0, -0.42 * intensity]);
-  const scaleY = useTransform(
-    smoothVelocity,
-    [-2400, 0, 2400],
-    [1 + 0.008 * intensity, 1, 1 + 0.008 * intensity],
-  );
+  const y = useTransform(smoothVelocity, [-2600, 0, 2600], [9 * intensity, 0, -9 * intensity]);
+  const skewY = useTransform(smoothVelocity, [-2600, 0, 2600], [0.25 * intensity, 0, -0.25 * intensity]);
 
   if (reduce) {
     return <div className={className}>{children}</div>;
@@ -287,7 +402,7 @@ export function RubberbandScroll({
 
   return (
     <motion.div
-      style={{ y, skewY, scaleY, transformOrigin: 'center center' }}
+      style={{ y, skewY, transformOrigin: 'center center' }}
       className={className}
     >
       {children}

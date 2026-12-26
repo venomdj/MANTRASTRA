@@ -446,14 +446,79 @@
   box-shadow: var(--neu-pressed-sm);
 }
 
-/* Floating frosted neumorphic public navbar */
+/* Floating thick liquid-glass public navbar */
 .floating-nav {
-  background-color: color-mix(in srgb, var(--bg-surface) 84%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  backdrop-filter: blur(18px) saturate(135%);
-  border: 1px solid var(--border-subtle);
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--bg-surface) 88%, var(--accent-wash) 12%) 0%,
+      color-mix(in srgb, var(--bg-surface) 74%, transparent) 100%
+    );
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 90%, var(--accent-soft) 10%);
   box-shadow: var(--nav-shadow);
-  transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    background-color 420ms var(--ease-out-quint),
+    border-color 420ms var(--ease-out-quint),
+    border-radius 420ms var(--ease-out-quint),
+    box-shadow 420ms var(--ease-out-quint),
+    transform 420ms var(--ease-out-quint);
+}
+
+.floating-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    460px circle at var(--nav-mx, 50%) var(--nav-my, 50%),
+    color-mix(in srgb, var(--accent-soft) 24%, transparent),
+    transparent 62%
+  );
+  transition: opacity 420ms var(--ease-out-quint);
+}
+
+.floating-nav:hover::before {
+  opacity: 1;
+}
+
+.floating-nav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    110deg,
+    transparent 18%,
+    color-mix(in srgb, var(--text-primary) 7%, transparent) 46%,
+    color-mix(in srgb, var(--accent-soft) 10%, transparent) 52%,
+    transparent 78%
+  );
+  background-size: 220% 100%;
+  animation: navFluidSheen 11s ease-in-out infinite;
+}
+
+.floating-nav[data-scrolled="true"] {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--bg-surface) 94%, var(--accent-wash) 6%) 0%,
+      color-mix(in srgb, var(--bg-surface) 86%, transparent) 100%
+    );
+  border-color: color-mix(in srgb, var(--border-control) 45%, var(--border-subtle) 55%);
+  box-shadow: var(--surface-shadow-hover);
+  border-radius: 28px;
+}
+
+@keyframes navFluidSheen {
+  0%, 100% { background-position: 140% 0; }
+  50% { background-position: -40% 0; }
 }
 
 .topbar-surface {
@@ -461,51 +526,128 @@
   border-color: var(--border-subtle);
 }
 
-/* Tactile rubberband button base */
+/* Tactile button base + fluid cursor-origin liquid hover wash */
 .btn-tactile {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   transition:
-    transform 300ms var(--ease-rubber),
-    background-color 180ms var(--ease-nav),
-    border-color 180ms var(--ease-nav),
-    color 180ms var(--ease-nav),
-    box-shadow 200ms var(--ease-out-quint);
+    transform 360ms var(--ease-out-quint),
+    background-color 280ms var(--ease-out-quint),
+    border-color 280ms var(--ease-out-quint),
+    color 280ms var(--ease-out-quint),
+    box-shadow 280ms var(--ease-out-quint);
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1.5px);
 }
 
 .btn-tactile:active:not(:disabled) {
-  transform: scale(0.955, 0.94);
-  transition-duration: 90ms;
+  transform: scale(0.965);
+  transition-duration: 110ms;
 }
 
-/* Double-span vertical rolling bounce label (teamcafeteria.com/2027 .btn mechanic) */
-.roll-clip {
-  position: relative;
-  display: inline-grid;
-  overflow: hidden;
-  line-height: 1.25;
-}
-
-.roll-clip > span {
-  grid-area: 1 / 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  will-change: transform;
-}
-
-.roll-clip > span {
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.roll-clip > .roll-clone {
-  transform: translateY(115%);
+.btn-fluid::before {
+  content: "";
+  position: absolute;
+  left: var(--btn-x, 50%);
+  top: var(--btn-y, 50%);
+  width: 260%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    var(--btn-fluid-wash, color-mix(in srgb, var(--accent-soft) 28%, transparent)) 0%,
+    var(--btn-fluid-wash, color-mix(in srgb, var(--accent-soft) 20%, transparent)) 48%,
+    transparent 74%
+  );
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transition:
+    transform 560ms var(--ease-out-quint),
+    opacity 360ms var(--ease-out-quint);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn-roll:hover:not(:disabled) .roll-primary { transform: translateY(-115%); }
-  .btn-roll:hover:not(:disabled) .roll-clone { transform: translateY(0); }
+  .btn-fluid:hover:not(:disabled)::before,
+  .btn-fluid:focus-visible:not(:disabled)::before {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+}
+
+.btn-fluid-primary {
+  --btn-fluid-wash: color-mix(in srgb, var(--accent-primary-ink) 22%, var(--accent-soft) 36%);
+}
+
+.btn-fluid-editorial {
+  --btn-fluid-wash: color-mix(in srgb, var(--accent-soft) 34%, transparent);
+}
+
+.btn-fluid-secondary {
+  --btn-fluid-wash: color-mix(in srgb, var(--accent-soft) 24%, var(--bg-selected) 45%);
+}
+
+.btn-fluid-ghost {
+  --btn-fluid-wash: color-mix(in srgb, var(--accent-soft) 18%, transparent);
+}
+
+.btn-fluid-danger {
+  --btn-fluid-wash: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+/* Soft organic hero atmosphere strictly using active theme tokens */
+.hero-ambient {
+  position: absolute;
+  inset: -12% -10% 0 -10%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-ambient::before,
+.hero-ambient::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  opacity: 0.42;
+  will-change: transform;
+}
+
+.hero-ambient::before {
+  width: 48vw;
+  height: 48vw;
+  max-width: 720px;
+  max-height: 720px;
+  left: -8%;
+  top: -12%;
+  background: radial-gradient(circle, var(--accent-wash) 0%, transparent 70%);
+  animation: heroDriftA 18s ease-in-out infinite;
+}
+
+.hero-ambient::after {
+  width: 44vw;
+  height: 44vw;
+  max-width: 660px;
+  max-height: 660px;
+  right: -6%;
+  bottom: -6%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-soft) 35%, transparent) 0%, transparent 72%);
+  animation: heroDriftB 22s ease-in-out infinite;
+}
+
+@keyframes heroDriftA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, 4vh, 0) scale(1.08); }
+}
+
+@keyframes heroDriftB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-5vw, -3vh, 0) scale(1.1); }
 }
 
 /* Interactive row highlight */
@@ -632,8 +774,15 @@
     transition-duration: 0.01ms !important;
   }
 
-  .btn-roll:hover .roll-primary { transform: none !important; }
-  .btn-roll:hover .roll-clone { transform: translateY(115%) !important; }
+  .btn-fluid::before {
+    transition: none !important;
+    transform: translate(-50%, -50%) scale(0) !important;
+  }
+  .floating-nav::after,
+  .hero-ambient::before,
+  .hero-ambient::after {
+    animation: none !important;
+  }
   .neu-interactive:hover { transform: none !important; }
 
   .ranked-bar-value,

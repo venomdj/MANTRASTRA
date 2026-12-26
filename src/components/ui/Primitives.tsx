@@ -4,6 +4,7 @@ import {
   useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
+  type PointerEvent,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -27,69 +28,73 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
-  /** Double-span rolling bounce hover inspired by teamcafeteria.com/2027 (defaults off on dense sm controls) */
-  roll?: boolean;
 }
 
 export function Button({
   variant = 'primary',
   size = 'md',
   loading = false,
-  roll,
   disabled,
   className = '',
   children,
   type = 'button',
+  onPointerEnter,
+  onPointerMove,
   ...rest
 }: ButtonProps) {
-  const shouldRoll = (roll ?? size !== 'sm') && !loading && !disabled;
+  const updateRippleOrigin = (e: PointerEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--btn-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--btn-y', `${e.clientY - rect.top}px`);
+  };
 
   const hasDisplayClass = /(?:^|\s)(?:hidden|block|inline-block|flex|inline-flex|grid|inline-grid)(?=\s|$)/.test(className);
   const base =
-    `btn-tactile ${hasDisplayClass ? '' : 'inline-flex '}items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none`;
+    `btn-tactile btn-fluid ${hasDisplayClass ? '' : 'inline-flex '}items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none`;
 
   const sizes: Record<ButtonSize, string> = {
     sm: 'px-3.5 py-1.5 text-xs min-h-9 sm:min-h-8',
     md: 'px-5 py-2 text-sm min-h-11 sm:min-h-10',
-    lg: 'px-6 py-3 text-sm sm:text-[15px] min-h-12',
+    lg: 'px-7 py-3.5 text-sm sm:text-[15px] min-h-12',
   };
 
   const variants: Record<ButtonVariant, string> = {
     primary:
-      'bg-[var(--accent-primary)] text-[var(--accent-primary-ink)] border border-transparent hover:bg-[var(--accent-primary-hover)]',
+      'btn-fluid-primary bg-[var(--accent-primary)] text-[var(--accent-primary-ink)] border border-transparent hover:border-[var(--accent-soft)]/50',
     editorial:
-      'bg-[var(--btn-editorial-bg)] text-[var(--btn-editorial-ink)] border border-transparent hover:bg-[var(--btn-editorial-hover)]',
+      'btn-fluid-editorial bg-[var(--btn-editorial-bg)] text-[var(--btn-editorial-ink)] border border-transparent',
     secondary:
-      'neu-raised-btn bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-muted)] hover:border-[var(--border-control)]',
+      'btn-fluid-secondary neu-raised-btn bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-control)]',
     ghost:
-      'bg-transparent text-[var(--text-primary)] border border-transparent hover:bg-[var(--bg-surface-muted)]',
+      'btn-fluid-ghost bg-transparent text-[var(--text-primary)] border border-transparent',
     danger:
-      'bg-[var(--danger-bg)] text-[var(--danger)] border border-dashed border-[var(--danger)] hover:bg-[var(--danger)] hover:text-[var(--danger-ink)] hover:border-solid',
+      'btn-fluid-danger bg-[var(--danger-bg)] text-[var(--danger)] border border-dashed border-[var(--danger)] hover:border-solid',
   };
 
   return (
     <button
       type={type}
       disabled={disabled || loading}
-      className={`${base} ${sizes[size]} ${variants[variant]} ${shouldRoll ? 'btn-roll' : ''} ${className}`}
+      onPointerEnter={(e) => {
+        updateRippleOrigin(e);
+        onPointerEnter?.(e);
+      }}
+      onPointerMove={(e) => {
+        updateRippleOrigin(e);
+        onPointerMove?.(e);
+      }}
+      className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}
       {...rest}
     >
-      {loading ? (
-        <span
-          className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin"
-          aria-hidden="true"
-        />
-      ) : null}
-      {shouldRoll ? (
-        <span className="roll-clip">
-          <span className="roll-primary">{children}</span>
-          <span className="roll-clone" aria-hidden="true">
-            {children}
-          </span>
-        </span>
-      ) : (
-        children
-      )}
+      <span className="relative z-10 inline-flex items-center justify-center gap-2">
+        {loading ? (
+          <span
+            className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin"
+            aria-hidden="true"
+          />
+        ) : null}
+        {children}
+      </span>
     </button>
   );
 }
