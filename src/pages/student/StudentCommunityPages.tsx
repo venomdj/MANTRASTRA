@@ -266,7 +266,7 @@ export function AccountSettingsPage() {
         <section className="p-5 neu-panel-sm rounded-[12px] space-y-3">
           <h2 className="text-base font-semibold text-[var(--ink)]">Appearance</h2>
           <p className="text-sm text-[var(--ink-muted)]">
-            Choose between Day (Arctic Ice) and Night (Deep Turquoise).
+            Choose between Day (Arctic Ice) and Night (Black Sesame).
           </p>
           <SegmentedTabs
             ariaLabel="Theme preference"
@@ -274,7 +274,7 @@ export function AccountSettingsPage() {
             onChange={setTheme}
             options={[
               { value: 'light', label: 'Arctic Ice (Day)' },
-              { value: 'dark', label: 'Deep Turquoise (Night)' },
+              { value: 'dark', label: 'Black Sesame (Night)' },
             ]}
           />
         </section>

@@ -18,8 +18,8 @@ export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
       onClick={toggleTheme}
       whileTap={reduce ? undefined : { scale: 0.88 }}
       transition={CHAYAN_RUBBER}
-      aria-label={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Deep Turquoise dark theme'}
-      title={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Deep Turquoise dark theme'}
+      aria-label={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Black Sesame dark theme'}
+      title={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Black Sesame dark theme'}
       className="neu-raised-btn btn-tactile inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] hover:border-[var(--border-control)] cursor-pointer min-h-9 min-w-9 px-3 text-xs font-medium whitespace-nowrap shrink-0"
     >
       <span className="inline-grid">
@@ -36,7 +36,7 @@ export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
       </motion.span>
       </AnimatePresence>
       </span>
-      {!compact ? <span className="hidden xl:inline">{isDark ? 'Arctic Ice' : 'Deep Turquoise'}</span> : null}
+      {!compact ? <span className="hidden xl:inline">{isDark ? 'Arctic Ice' : 'Black Sesame'}</span> : null}
     </motion.button>
   );
 }

@@ -651,7 +651,7 @@ export function AdminSettingsPage() {
             onChange={setTheme}
             options={[
               { value: 'light', label: 'Arctic Ice (Day)' },
-              { value: 'dark', label: 'Deep Turquoise (Night)' },
+              { value: 'dark', label: 'Black Sesame (Night)' },
             ]}
           />
         </section>

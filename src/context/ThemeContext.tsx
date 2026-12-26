@@ -64,16 +64,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     () =>
       theme === 'dark'
         ? {
-            series1: '#5EBBC2',
-            series2: '#2A8C95',
-            series3: '#DCF0F1',
-            series4: '#8AD4D8',
-            series5: '#6EC4A7',
-            grid: 'rgba(180, 214, 217, 0.11)',
-            axis: '#8CB3B8',
-            tooltipBg: '#0C2327',
-            tooltipBorder: '#3E7880',
-            tooltipInk: '#DCF0F1',
+            series1: '#6AD6A3',
+            series2: '#3DAA7A',
+            series3: '#F2ECE1',
+            series4: '#B5A895',
+            series5: '#E5C77B',
+            grid: 'rgba(242, 236, 225, 0.10)',
+            axis: '#B5A895',
+            tooltipBg: '#1C1A19',
+            tooltipBorder: '#786D5F',
+            tooltipInk: '#F2ECE1',
           }
         : {
             series1: '#104E6F',

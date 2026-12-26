@@ -11,8 +11,9 @@
  *   - Satoshi (via Fontshare) with local licensed Inter Variable ("CHAYAN Sans") fallback
  *   - JetBrains Mono Variable ("CHAYAN Mono", SIL OFL 1.1) for tabular data & indices
  * Colour System (all 6 source shades wired to distinct roles):
- *   - Day Theme:   Arctic Ice     (#0B2A3D, #104E6F, #1E7EA0, #4DB6D6, #A9E4F7, #E6F8FF)
- *   - Night Theme: Deep Turquoise (#07171A, #0C2327, #112E34, #1E757D, #5EBBC2, #DCF0F1)
+ *   - Day Theme:   Arctic Ice   (#0B2A3D, #104E6F, #1E7EA0, #4DB6D6, #A9E4F7, #E6F8FF)
+ *   - Night Theme: Black Sesame 60% · Almond Foam 30% · Melon Soda 10%
+ *                  (#141312, #1C1A19, #262320, #F2ECE1, #DDD3C3, #3DAA7A, #6AD6A3)
  */
 
 @font-face {
@@ -189,78 +190,81 @@
   color-scheme: dark;
 
   /* =========================================================
-     Night Theme — Deep Turquoise (mineral sea-slate, zero red, zero neon)
-     #07171A · #0C2327 · #112E34 · #1E757D · #5EBBC2 · #DCF0F1
+     Night Theme — 60% Black Sesame · 30% Almond Foam · 10% Melon Soda
+     Sesame: #141312 / #1C1A19 / #262320
+     Almond: #F2ECE1 / #DDD3C3 / #B5A895
+     Melon:  #3DAA7A / #6AD6A3 / #1B3529
      ========================================================= */
-  --turq-950: #07171A;
-  --turq-900: #0C2327;
-  --turq-850: #112E34;
-  --turq-750: #173E45;
-  --turq-500: #1E757D;
-  --turq-300: #5EBBC2;
-  --turq-50:  #DCF0F1;
+  --sesame-950: #141312;
+  --sesame-900: #1C1A19;
+  --sesame-850: #262320;
+  --sesame-750: #312D29;
+  --almond-50:  #F2ECE1;
+  --almond-200: #DDD3C3;
+  --almond-400: #B5A895;
+  --melon-500:  #3DAA7A;
+  --melon-300:  #6AD6A3;
 
-  /* Surfaces — grounded mineral turquoise-slate tonal layers */
-  --bg-canvas:        #07171A;   /* 60% Deep sea-slate canvas */
-  --bg-surface:       #0C2327;   /* lifted neumorphic card surface */
-  --bg-surface-muted: #112E34;   /* alternating bands, table headers, inset wells */
-  --bg-selected:      #173E45;   /* active nav row, selected table row, highlight */
-  --bg-nav-strong:    #051114;   /* deep institutional sidebar frame */
-  --bg-nav-glass:     rgba(12, 35, 39, 0.78);
-  --nav-pill-bg:      rgba(94, 187, 194, 0.14);
+  /* 60% Black Sesame surfaces */
+  --bg-canvas:        #141312;   /* main Black Sesame canvas */
+  --bg-surface:       #1C1A19;   /* raised neumorphic sesame card */
+  --bg-surface-muted: #262320;   /* alternating bands, table headers, inset wells */
+  --bg-selected:      #312D29;   /* active nav row, selected table row */
+  --bg-nav-strong:    #0E0D0C;   /* deep institutional sidebar frame */
+  --bg-nav-glass:     rgba(28, 26, 25, 0.80);
+  --nav-pill-bg:      rgba(242, 236, 225, 0.11);
 
-  /* Typography */
-  --text-primary:   #DCF0F1;     /* crisp sea-mist primary ink */
-  --text-secondary: #B4D6D9;
-  --text-muted:     #8CB3B8;     /* calm high-contrast muted ink */
+  /* 30% Almond Foam typography & structural hairlines */
+  --text-primary:   #F2ECE1;     /* ~15.7:1 AAA on #141312 */
+  --text-secondary: #DDD3C3;     /* warm toasted almond */
+  --text-muted:     #B5A895;     /* ~7.6:1 AAA on #141312 */
 
-  /* Borders & Hairlines */
-  --border-subtle:        rgba(180, 214, 217, 0.12);
-  --border-nav:           rgba(180, 214, 217, 0.15);
-  --border-control:       #3E7880;
-  --border-control-muted: #518E96;
+  --border-subtle:        rgba(242, 236, 225, 0.11);
+  --border-nav:           rgba(242, 236, 225, 0.15);
+  --border-control:       #786D5F;
+  --border-control-muted: #8E8272;
 
-  /* Brand & Interactive (mineral turquoise — NO neon cyan/AI glow) */
-  --accent-primary:       #1E757D;  /* #FFFFFF ink ≈ 5.38:1 AA */
-  --accent-primary-hover: #19646B;
-  --accent-primary-ink:   #FFFFFF;
-  --accent-soft:          #5EBBC2;  /* readable links/accents/bars on dark */
-  --accent-wash:          #173E45;  /* soft mineral chip/pill wash */
-  --accent-link:          #74C7CD;
-  --focus-ring:           #5EBBC2;
+  /* 10% Melon Soda interactive accent (refreshing, grounded, zero neon acid) */
+  --accent-primary:       #3DAA7A;  /* #0E0D0C ink ≈ 6.7:1 AA/AAA */
+  --accent-primary-hover: #52C18F;
+  --accent-primary-ink:   #0E0D0C;
+  --accent-soft:          #6AD6A3;  /* progress line, active accents, wave stroke */
+  --accent-wash:          #1B3529;  /* restrained dark melon tint */
+  --accent-link:          #6AD6A3;
+  --focus-ring:           #6AD6A3;
 
-  /* High-contrast editorial CTA pill */
-  --btn-editorial-bg:     #DCF0F1;
-  --btn-editorial-hover:  #C4E4E6;
-  --btn-editorial-ink:    #07171A;
+  /* Almond Foam editorial CTA pill (secondary 30% visual anchor) */
+  --btn-editorial-bg:     #F2ECE1;
+  --btn-editorial-hover:  #E3D9C8;
+  --btn-editorial-ink:    #141312;
 
-  /* Semantic Status (distinct hues + icons + labels; NO red in night theme) */
-  --status-success:     #6EC4A7;
-  --status-success-bg:  #0F2B26;
-  --status-warning:     #DFC47B;
-  --status-warning-bg:  #2A2411;
-  --status-danger:      #E8A87C;
-  --status-danger-bg:   #291F14;
-  --status-danger-ink:  #07171A;
-  --status-info:        #74C7CD;
-  --status-info-bg:     #112E34;
+  /* Semantic Status (harmonized with Sesame / Almond / Melon; no harsh red) */
+  --status-success:     #6AD6A3;
+  --status-success-bg:  #162C22;
+  --status-warning:     #E5C77B;
+  --status-warning-bg:  #2B2514;
+  --status-danger:      #E09F72;
+  --status-danger-bg:   #2B1F16;
+  --status-danger-ink:  #141312;
+  --status-info:        #DDD3C3;
+  --status-info-bg:     #272421;
 
-  /* Charts (Recharts — mineral turquoise + sage palette) */
-  --chart-1: #5EBBC2;
-  --chart-2: #2A8C95;
-  --chart-3: #DCF0F1;
-  --chart-4: #8AD4D8;
-  --chart-5: #6EC4A7;
-  --chart-grid: rgba(180, 214, 217, 0.11);
-  --chart-axis: #8CB3B8;
-  --chart-tooltip-bg: #0C2327;
-  --chart-tooltip-border: #3E7880;
+  /* Charts (Recharts — Melon Soda + Almond Foam balance) */
+  --chart-1: #6AD6A3;
+  --chart-2: #3DAA7A;
+  --chart-3: #F2ECE1;
+  --chart-4: #B5A895;
+  --chart-5: #E5C77B;
+  --chart-grid: rgba(242, 236, 225, 0.10);
+  --chart-axis: #B5A895;
+  --chart-tooltip-bg: #1C1A19;
+  --chart-tooltip-border: #786D5F;
 
   /* Component aliases */
   --bg: var(--bg-canvas);
   --surface: var(--bg-surface);
   --surface-muted: var(--bg-surface-muted);
-  --surface-hover: #15383F;
+  --surface-hover: #2E2A26;
   --ink: var(--text-primary);
   --ink-muted: var(--text-muted);
   --border: var(--border-subtle);
@@ -271,16 +275,16 @@
   --accent-subtle: var(--bg-selected);
   --neutral-accent: var(--accent-soft);
 
-  /* Deep mineral turquoise sidebar */
-  --sidebar-bg: #051114;
-  --sidebar-ink: #DCF0F1;
-  --sidebar-muted: #8CB3B8;
-  --sidebar-active: #112E34;
-  --sidebar-active-ink: #DCF0F1;
-  --sidebar-active-border: #3E7880;
-  --sidebar-border: rgba(180, 214, 217, 0.10);
-  --sidebar-badge-bg: #1E757D;
-  --sidebar-badge-ink: #FFFFFF;
+  /* Black Sesame sidebar with Almond Foam ink & Melon Soda badge */
+  --sidebar-bg: #0E0D0C;
+  --sidebar-ink: #F2ECE1;
+  --sidebar-muted: #B5A895;
+  --sidebar-active: #262320;
+  --sidebar-active-ink: #F2ECE1;
+  --sidebar-active-border: #3DAA7A;
+  --sidebar-border: rgba(242, 236, 225, 0.10);
+  --sidebar-badge-bg: #3DAA7A;
+  --sidebar-badge-ink: #0E0D0C;
 
   --success: var(--status-success);
   --success-ink: var(--status-success);
@@ -293,27 +297,27 @@
   --info: var(--status-info);
   --info-bg: var(--status-info-bg);
 
-  /* Dual-shadow soft neumorphic elevation (Deep Turquoise) */
+  /* Dual-shadow soft neumorphic elevation (Black Sesame + warm Almond rim) */
   --surface-shadow:
-    10px 10px 24px rgba(1, 7, 8, 0.72),
-    -8px -8px 20px rgba(28, 86, 94, 0.24);
+    10px 10px 24px rgba(5, 4, 4, 0.72),
+    -8px -8px 20px rgba(242, 236, 225, 0.055);
   --surface-shadow-sm:
-    5px 5px 12px rgba(1, 7, 8, 0.65),
-    -4px -4px 10px rgba(28, 86, 94, 0.22);
+    5px 5px 12px rgba(5, 4, 4, 0.62),
+    -4px -4px 10px rgba(242, 236, 225, 0.05);
   --surface-shadow-hover:
-    14px 14px 30px rgba(1, 7, 8, 0.80),
-    -10px -10px 24px rgba(38, 108, 118, 0.28);
+    14px 14px 30px rgba(5, 4, 4, 0.80),
+    -10px -10px 24px rgba(242, 236, 225, 0.08);
   --neu-pressed:
-    inset 4px 4px 10px rgba(1, 7, 8, 0.70),
-    inset -4px -4px 10px rgba(28, 86, 94, 0.22);
+    inset 4px 4px 10px rgba(5, 4, 4, 0.72),
+    inset -4px -4px 10px rgba(242, 236, 225, 0.05);
   --neu-pressed-sm:
-    inset 2px 2px 5px rgba(1, 7, 8, 0.62),
-    inset -2px -2px 5px rgba(28, 86, 94, 0.20);
+    inset 2px 2px 5px rgba(5, 4, 4, 0.64),
+    inset -2px -2px 5px rgba(242, 236, 225, 0.045);
   --nav-shadow:
-    8px 10px 24px rgba(1, 7, 8, 0.65),
-    -6px -6px 16px rgba(28, 86, 94, 0.20),
-    inset 0 1px 0 rgba(162, 224, 228, 0.08);
-  --overlay-scrim: rgba(3, 12, 14, 0.76);
+    8px 10px 24px rgba(5, 4, 4, 0.68),
+    -6px -6px 16px rgba(242, 236, 225, 0.055),
+    inset 0 1px 0 rgba(242, 236, 225, 0.09);
+  --overlay-scrim: rgba(8, 7, 7, 0.78);
 }
 
 @layer base {
