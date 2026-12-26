@@ -8,7 +8,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -594,6 +594,7 @@ export function SegmentedTabs<T extends string>({
   className?: string;
 }) {
   const layoutGroupId = useId();
+  const reduce = useReducedMotion();
   return (
     <div
       role="tablist"
@@ -616,7 +617,7 @@ export function SegmentedTabs<T extends string>({
             {active ? (
               <motion.span
                 layoutId={`seg-${layoutGroupId}`}
-                transition={CHAYAN_SPRING}
+                transition={reduce ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 aria-hidden="true"
                 className="absolute inset-0 rounded-full bg-[var(--bg-surface)] border border-[var(--border-control)] shadow-[var(--surface-shadow-sm)] pointer-events-none"
               />

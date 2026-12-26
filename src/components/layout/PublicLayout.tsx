@@ -19,15 +19,20 @@ export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
       title={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Cherry Cola dark theme'}
       className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)] cursor-pointer min-h-9 min-w-9 px-3 text-xs font-medium whitespace-nowrap shrink-0"
     >
+      <span className="inline-grid">
+      <AnimatePresence initial={false}>
       <motion.span
         key={theme}
-        initial={{ rotate: -25, opacity: 0, scale: 0.82 }}
-        animate={{ rotate: 0, opacity: 1, scale: 1 }}
-        transition={{ duration: 0.24, ease: CHAYAN_EASE }}
-        className="inline-flex"
+        initial={{ rotate: -90, opacity: 0 }}
+        animate={{ rotate: 0, opacity: 1 }}
+        exit={{ rotate: 90, opacity: 0 }}
+        transition={{ duration: 0.22, ease: CHAYAN_EASE }}
+        className="inline-flex [grid-area:1/1]"
       >
         {isDark ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
       </motion.span>
+      </AnimatePresence>
+      </span>
       {!compact ? <span className="hidden xl:inline">{isDark ? 'Arctic Ice' : 'Cherry Cola'}</span> : null}
     </button>
   );

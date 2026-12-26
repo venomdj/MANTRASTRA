@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { motion, useScroll, useSpring } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 
 export const CHAYAN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const CHAYAN_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -45,7 +45,7 @@ export function MaskedReveal({
         className="block"
         initial={{ y: '104%', opacity: 0.001 }}
         animate={{ y: '0%', opacity: 1 }}
-        transition={{ duration: 0.56, delay, ease: CHAYAN_EASE }}
+        transition={{ duration: 0.55, delay, ease: CHAYAN_EASE }}
       >
         {children}
       </motion.span>
@@ -227,4 +227,12 @@ export function PageTransition({
       {children}
     </motion.div>
   );
+}
+
+/** Gentle scroll-linked depth (12px max either way). Static under reduced motion. */
+export function HeroDepth({ children }: { children: ReactNode }) {
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const y = useTransform(scrollY, [0, 600], [12, -12]);
+  return <motion.div style={{ y: reduce ? 0 : y }}>{children}</motion.div>;
 }

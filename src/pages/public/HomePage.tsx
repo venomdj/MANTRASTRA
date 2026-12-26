@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, CheckCircle2, XCircle } from 'lucide-react';
@@ -10,6 +10,7 @@ import {
 } from '../../components/ui/Primitives';
 import {
   CHAYAN_EASE,
+  HeroDepth,
   MaskedReveal,
   RankedBarRow,
   Reveal,
@@ -25,6 +26,79 @@ import {
   formatShortDate,
 } from '../../domain/calculations';
 
+const CHAPTERS = [
+  { id: 'product', name: 'Product' },
+  { id: 'roles', name: 'Portals' },
+  { id: 'how-it-works', name: 'How It Works' },
+  { id: 'readiness', name: 'Readiness' },
+];
+
+/** Desktop 01–04 section jumper. Appears once the reader leaves the hero. */
+function ChapterJumper() {
+  const [active, setActive] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  useEffect(() => {
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+        setActive(CHAPTERS.find((c) => visible.has(c.id))?.id ?? null);
+      },
+      { rootMargin: '-35% 0px -55% 0px' },
+    );
+    CHAPTERS.forEach((c) => {
+      const el = document.getElementById(c.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  if (!active) return null;
+  const shown = CHAPTERS.find((c) => c.id === (hovered ?? active));
+
+  return (
+    <nav
+      aria-label="Page sections"
+      onMouseLeave={() => setHovered(null)}
+      className="no-print hidden lg:flex fixed top-[84px] right-4 z-30 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs"
+    >
+      <span className="relative h-4 w-24 overflow-hidden text-[var(--text-primary)]" aria-hidden="true">
+        <AnimatePresence initial={false}>
+          <motion.span
+            key={shown?.id}
+            initial={{ y: '100%' }}
+            animate={{ y: '0%' }}
+            exit={{ y: '-100%' }}
+            transition={{ duration: 0.22, ease: CHAYAN_EASE }}
+            className="absolute inset-0 whitespace-nowrap font-medium"
+          >
+            {shown?.name}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      {CHAPTERS.map((c, i) => (
+        <button
+          key={c.id}
+          type="button"
+          aria-label={c.name}
+          aria-current={active === c.id ? 'location' : undefined}
+          onMouseEnter={() => setHovered(c.id)}
+          onFocus={() => setHovered(c.id)}
+          onBlur={() => setHovered(null)}
+          onClick={() => document.getElementById(c.id)?.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          })}
+          className="nav-underline cursor-pointer px-1.5 py-1 tabular-nums text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          data-active={active === c.id}
+        >
+          0{i + 1}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 export function HomePage() {
   const navigate = useNavigate();
   const { state, enterDemoRole } = useApp();
@@ -38,6 +112,7 @@ export function HomePage() {
 
   return (
     <PublicLayout>
+      <ChapterJumper />
       {/* 1. Hero — Editorial headline beside live interactive eligibility preview */}
       <section className="relative">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
@@ -80,6 +155,7 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
+              <HeroDepth>
               <motion.div
                 initial={{ opacity: 0, y: 20, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -183,6 +259,7 @@ export function HomePage() {
                   </div>
                 </div>
               </motion.div>
+              </HeroDepth>
             </div>
           </div>
         </div>

@@ -416,12 +416,14 @@
   box-shadow: none;
 }
 
-/* Opaque floating public header bar with hairline (no glass blur or white inner highlight) */
+/* Floating frosted public navbar (teamcafeteria.com/2027 inspired) */
 .floating-nav {
-  background-color: var(--bg-surface);
+  background-color: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--surface-shadow);
-  transition: background-color 220ms var(--ease-out-quint), border-color 180ms var(--ease-out-quint), box-shadow 180ms var(--ease-out-quint);
+  box-shadow: var(--nav-shadow);
+  transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .topbar-surface {
@@ -462,28 +464,17 @@
   will-change: transform;
 }
 
+.roll-clip > span {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .roll-clip > .roll-clone {
   transform: translateY(115%);
 }
 
-@keyframes chayan-roll-out {
-  0%   { transform: translateY(0%); }
-  100% { transform: translateY(-115%); }
-}
-
-@keyframes chayan-roll-in {
-  0%   { transform: translateY(115%); }
-  100% { transform: translateY(0%); }
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .btn-roll:hover:not(:disabled) .roll-primary {
-    animation: chayan-roll-out 0.28s var(--ease-out-quint) forwards;
-  }
-
-  .btn-roll:hover:not(:disabled) .roll-clone {
-    animation: chayan-roll-in 0.28s var(--ease-out-quint) forwards;
-  }
+  .btn-roll:hover:not(:disabled) .roll-primary { transform: translateY(-115%); }
+  .btn-roll:hover:not(:disabled) .roll-clone { transform: translateY(0); }
 }
 
 /* Interactive row highlight */
@@ -529,7 +520,7 @@
   .ranked-bar-row:focus-visible .ranked-bar-detail {
     opacity: 1;
     transform: translateX(0);
-    transition: opacity 190ms var(--ease-nav) 85ms, transform 240ms var(--ease-out-quint) 70ms;
+    transition: opacity 190ms var(--ease-nav) 80ms, transform 190ms var(--ease-out-quint) 80ms;
   }
 }
 
@@ -610,19 +601,13 @@
     transition-duration: 0.01ms !important;
   }
 
-  .btn-roll:hover .roll-primary,
-  .btn-roll:hover .roll-clone {
-    animation: none !important;
-    transform: none !important;
-  }
+  .btn-roll:hover .roll-primary { transform: none !important; }
+  .btn-roll:hover .roll-clone { transform: translateY(115%) !important; }
 
-  .ranked-bar-row:hover .ranked-bar-value {
-    opacity: 1 !important;
+  .ranked-bar-value,
+  .ranked-bar-detail {
     transform: none !important;
-  }
-
-  .ranked-bar-row:hover .ranked-bar-detail {
-    opacity: 0 !important;
+    transition-delay: 0ms !important;
   }
 }
 
