@@ -39,19 +39,34 @@ function ChapterJumper() {
   const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
-        setActive(CHAPTERS.find((c) => visible.has(c.id))?.id ?? null);
-      },
-      { rootMargin: '-35% 0px -55% 0px' },
-    );
-    CHAPTERS.forEach((c) => {
-      const el = document.getElementById(c.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
+    const updateActive = () => {
+      const probe = window.scrollY + window.innerHeight * 0.4;
+      let current: string | null = null;
+      for (const c of CHAPTERS) {
+        const el = document.getElementById(c.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const top = rect.top + window.scrollY;
+        if (probe >= top) {
+          current = c.id;
+        }
+      }
+      // Hide again once scrolled back to the top hero
+      const first = document.getElementById(CHAPTERS[0].id);
+      if (first) {
+        const firstTop = first.getBoundingClientRect().top + window.scrollY;
+        if (probe < firstTop) current = null;
+      }
+      setActive(current);
+    };
+
+    updateActive();
+    window.addEventListener('scroll', updateActive, { passive: true });
+    window.addEventListener('resize', updateActive, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateActive);
+      window.removeEventListener('resize', updateActive);
+    };
   }, []);
 
   if (!active) return null;
@@ -61,7 +76,7 @@ function ChapterJumper() {
     <nav
       aria-label="Page sections"
       onMouseLeave={() => setHovered(null)}
-      className="no-print hidden lg:flex fixed top-[84px] right-4 z-30 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs"
+      className="no-print hidden lg:flex fixed top-[84px] right-4 z-30 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--surface-shadow-sm)] px-3.5 py-1.5 text-xs"
     >
       <span className="relative h-4 w-24 overflow-hidden text-[var(--text-primary)]" aria-hidden="true">
         <AnimatePresence initial={false}>
