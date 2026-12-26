@@ -180,6 +180,7 @@
     6px 8px 20px rgba(11, 42, 61, 0.12),
     -6px -6px 16px rgba(255, 255, 255, 0.82),
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --hero-accent-grad: linear-gradient(110deg, #0B2A3D 0%, #1E7EA0 52%, #2CA5C4 100%);
   --overlay-scrim: rgba(11, 42, 61, 0.56);
 
   /* Easing tokens (teamcafeteria.com/2027 + Motion Cookbook) */
@@ -327,6 +328,7 @@
     8px 10px 24px rgba(5, 4, 4, 0.68),
     -6px -6px 16px rgba(242, 236, 225, 0.055),
     inset 0 1px 0 rgba(242, 236, 225, 0.09);
+  --hero-accent-grad: linear-gradient(110deg, #F2ECE1 0%, #7BE0B2 48%, #3DAA7A 100%);
   --overlay-scrim: rgba(8, 7, 7, 0.78);
 }
 
@@ -617,6 +619,13 @@
 
 .btn-fluid-danger {
   --btn-fluid-wash: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+.hero-accent-gradient {
+  background-image: var(--hero-accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Soft organic hero atmosphere strictly using active theme tokens */

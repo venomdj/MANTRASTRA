@@ -165,7 +165,11 @@ export function HomePage() {
                 animate={{ x: '0vw', opacity: 1 }}
                 transition={{ duration: 1.05, delay: 0.05, ease: CHAYAN_EASE }}
               >
-                Campus placements,
+                Campus{' '}
+                <span className="hero-accent-gradient inline-block pb-[0.06em] -mb-[0.06em]">
+                  placements
+                </span>
+                ,
               </motion.span>
               <motion.span
                 className="block will-change-transform"
@@ -173,7 +177,7 @@ export function HomePage() {
                 animate={{ x: '0vw', opacity: 1 }}
                 transition={{ duration: 1.05, delay: 0.05, ease: CHAYAN_EASE }}
               >
-                structured for clarity
+                structured for clarity.
               </motion.span>
             </h1>
 
