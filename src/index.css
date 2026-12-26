@@ -476,87 +476,204 @@
   box-shadow: var(--neu-pressed-sm);
 }
 
-/* Floating thick liquid-glass public navbar */
+/* Floating thick sculpted navbar with theme-matched animated liquid chrome */
 .floating-nav {
   position: relative;
   overflow: hidden;
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--bg-surface) 88%, var(--accent-wash) 12%) 0%,
-      color-mix(in srgb, var(--bg-surface) 74%, transparent) 100%
-    );
+  background-image: linear-gradient(
+    112deg,
+    rgba(244, 252, 255, 0.96) 0%,
+    rgba(212, 239, 250, 0.94) 36%,
+    rgba(230, 248, 255, 0.95) 68%,
+    rgba(244, 252, 255, 0.96) 100%
+  );
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 90%, var(--accent-soft) 10%);
-  box-shadow: var(--nav-shadow);
+  border: 1px solid rgba(11, 42, 61, 0.22);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 7px rgba(11, 42, 61, 0.14),
+    0 3px 0 rgba(11, 42, 61, 0.13),
+    0 14px 28px -8px rgba(11, 42, 61, 0.26);
   contain: layout style;
   transition:
-    background-color 420ms var(--ease-out-quint),
     border-color 420ms var(--ease-out-quint),
     border-radius 420ms var(--ease-out-quint),
     box-shadow 420ms var(--ease-out-quint);
 }
 
+.dark .floating-nav,
+[data-theme="dark"] .floating-nav {
+  background-image: linear-gradient(
+    108deg,
+    rgba(20, 19, 18, 0.96) 0%,
+    rgba(27, 53, 41, 0.94) 30%,
+    rgba(28, 26, 25, 0.96) 56%,
+    rgba(49, 45, 41, 0.94) 78%,
+    rgba(20, 19, 18, 0.96) 100%
+  );
+  border: 1px solid rgba(242, 236, 225, 0.18);
+  box-shadow:
+    inset 0 1.5px 0 rgba(242, 236, 225, 0.22),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72),
+    0 3px 0 rgba(8, 7, 6, 0.92),
+    0 16px 34px -8px rgba(0, 0, 0, 0.84);
+}
+
+/* Slow drifting theme-matched liquid chromatic layer inside navbar only */
 .floating-nav::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -40% 0;
+  left: -10%;
+  width: 145%;
+  z-index: 0;
   pointer-events: none;
   border-radius: inherit;
-  opacity: 0;
-  background: radial-gradient(
-    460px circle at var(--nav-mx, 50%) var(--nav-my, 50%),
-    color-mix(in srgb, var(--accent-soft) 24%, transparent),
-    transparent 62%
-  );
-  transition: opacity 560ms var(--ease-out-quint);
+  opacity: 0.85;
+  background:
+    radial-gradient(ellipse 38% 125% at 22% 52%, rgba(77, 182, 214, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse 34% 120% at 54% 46%, rgba(169, 228, 247, 0.36) 0%, transparent 68%),
+    radial-gradient(ellipse 28% 115% at 78% 54%, rgba(30, 126, 160, 0.16) 0%, transparent 66%),
+    radial-gradient(ellipse 28% 110% at 92% 48%, rgba(212, 239, 250, 0.32) 0%, transparent 68%);
+  will-change: transform;
+  animation: navPrismDrift 16s ease-in-out infinite;
+  transition: opacity 420ms var(--ease-out-quint);
 }
 
-.nav-pill-raised {
-  background: var(--nav-pill-bg);
-  box-shadow: var(--nav-pill-shadow);
-  border: 1px solid color-mix(in srgb, var(--border-control) 48%, transparent);
+.dark .floating-nav::before,
+[data-theme="dark"] .floating-nav::before {
+  opacity: 0.88;
+  background:
+    radial-gradient(ellipse 38% 130% at 20% 50%, rgba(61, 170, 122, 0.26) 0%, transparent 66%),
+    radial-gradient(ellipse 34% 125% at 50% 45%, rgba(106, 214, 163, 0.14) 0%, transparent 66%),
+    radial-gradient(ellipse 28% 115% at 74% 58%, rgba(221, 211, 195, 0.09) 0%, transparent 64%),
+    radial-gradient(ellipse 26% 120% at 90% 46%, rgba(242, 236, 225, 0.08) 0%, transparent 68%);
 }
 
 .floating-nav:hover::before {
   opacity: 1;
 }
 
+/* Rare, low-intensity optical glance (once every 20s, resting ~80% of cycle) */
 .floating-nav::after {
   content: "";
   position: absolute;
-  inset: 0;
-  width: 55%;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 26%;
+  z-index: 0;
   pointer-events: none;
   border-radius: inherit;
   background: linear-gradient(
-    110deg,
+    90deg,
     transparent 0%,
-    color-mix(in srgb, var(--text-primary) 7%, transparent) 44%,
-    color-mix(in srgb, var(--accent-soft) 10%, transparent) 52%,
+    rgba(169, 228, 247, 0.14) 28%,
+    rgba(255, 255, 255, 0.26) 50%,
+    rgba(77, 182, 214, 0.12) 72%,
     transparent 100%
   );
-  will-change: transform;
-  transform: translate3d(-130%, 0, 0);
-  animation: navFluidSheen 10s ease-in-out infinite;
+  will-change: transform, opacity;
+  transform: translate3d(-150%, 0, 0) skewX(-20deg);
+  animation: navPrismGlance 20s cubic-bezier(0.25, 0.9, 0.35, 1) infinite;
+}
+
+.dark .floating-nav::after,
+[data-theme="dark"] .floating-nav::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(106, 214, 163, 0.06) 28%,
+    rgba(242, 236, 225, 0.09) 50%,
+    rgba(61, 170, 122, 0.05) 72%,
+    transparent 100%
+  );
+}
+
+/* Keep the hovered/active navbar pill flat & non-skeuomorphic */
+header.floating-nav nav button {
+  color: var(--text-secondary);
+  transition-duration: 90ms;
+}
+
+.dark header.floating-nav nav button,
+[data-theme="dark"] header.floating-nav nav button {
+  color: var(--almond-200);
+}
+
+header.floating-nav .nav-pill-raised {
+  background: var(--ice-900);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.dark header.floating-nav .nav-pill-raised,
+[data-theme="dark"] header.floating-nav .nav-pill-raised {
+  background: var(--almond-50);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+header.floating-nav nav button:has(.nav-pill-raised),
+header.floating-nav nav button:has(.nav-pill-raised) > span:not(.nav-pill-raised) {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.dark header.floating-nav nav button:has(.nav-pill-raised),
+[data-theme="dark"] header.floating-nav nav button:has(.nav-pill-raised),
+.dark header.floating-nav nav button:has(.nav-pill-raised) > span:not(.nav-pill-raised),
+[data-theme="dark"] header.floating-nav nav button:has(.nav-pill-raised) > span:not(.nav-pill-raised) {
+  color: var(--sesame-950);
+  font-weight: 600;
 }
 
 .floating-nav[data-scrolled="true"] {
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--bg-surface) 94%, var(--accent-wash) 6%) 0%,
-      color-mix(in srgb, var(--bg-surface) 86%, transparent) 100%
-    );
-  border-color: color-mix(in srgb, var(--border-control) 45%, var(--border-subtle) 55%);
-  box-shadow: var(--surface-shadow-hover);
+  border-color: rgba(11, 42, 61, 0.28);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 7px rgba(11, 42, 61, 0.16),
+    0 3px 0 rgba(11, 42, 61, 0.16),
+    0 18px 34px -8px rgba(11, 42, 61, 0.30);
   border-radius: 28px;
 }
 
-@keyframes navFluidSheen {
-  0%, 100% { transform: translate3d(-130%, 0, 0); }
-  50% { transform: translate3d(230%, 0, 0); }
+.dark .floating-nav[data-scrolled="true"],
+[data-theme="dark"] .floating-nav[data-scrolled="true"] {
+  border-color: rgba(242, 236, 225, 0.22);
+  box-shadow:
+    inset 0 1.5px 0 rgba(242, 236, 225, 0.24),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.78),
+    0 3px 0 rgba(8, 7, 6, 0.94),
+    0 20px 38px -8px rgba(0, 0, 0, 0.88);
+}
+
+@keyframes navPrismDrift {
+  0%, 100% {
+    transform: translate3d(-18%, 0, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(2%, 0, 0) scale(1.08);
+  }
+}
+
+@keyframes navPrismGlance {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.72;
+  }
+  16% {
+    transform: translate3d(420%, 0, 0) skewX(-20deg);
+    opacity: 0.65;
+  }
+  20%, 100% {
+    transform: translate3d(420%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
 }
 
 .topbar-surface {
@@ -861,10 +978,14 @@ html.theme-wiping *::after {
     transition: none !important;
     transform: translate(-50%, -50%) scale(0) !important;
   }
+  .floating-nav::before,
   .floating-nav::after,
   .hero-ambient::before,
   .hero-ambient::after {
     animation: none !important;
+  }
+  .floating-nav::after {
+    opacity: 0 !important;
   }
   .neu-interactive:hover { transform: none !important; }
 
@@ -879,4 +1000,11 @@ html.theme-wiping *::after {
   .no-print {
     display: none !important;
   }
+}
+
+/* Hero headline: the canvas paints the glyphs, the real text stays selectable */
+h1[data-dithered], h1[data-dithered] * {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  background-image: none !important;
 }
