@@ -19,7 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { CHAYAN_EASE, CHAYAN_RUBBER } from './Motion';
+import { CHAYAN_EASE, CHAYAN_RUBBER, NumberOdometer } from './Motion';
 
 export type ButtonVariant = 'primary' | 'editorial' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -770,7 +770,7 @@ export function StatMetric({
     >
       <p className="text-xs font-medium text-[var(--ink-muted)]">{label}</p>
       <p className="text-2xl sm:text-[28px] font-semibold text-[var(--ink)] tabular-nums tracking-[-0.03em] leading-tight">
-        {value}
+        {/\d/.test(String(value)) ? <NumberOdometer value={value} duration={0.8} stagger={0.06} /> : value}
       </p>
       {note ? <p className="text-xs text-[var(--ink-muted)]">{note}</p> : null}
     </div>

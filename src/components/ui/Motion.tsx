@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
+import { motion, useInView, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 
 export const CHAYAN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const CHAYAN_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -185,7 +185,7 @@ export function RankedBarRow({
         </span>
         <span className="inline-grid items-center justify-items-end font-mono text-[13px] sm:text-[14px] tabular-nums shrink-0 min-w-[122px]">
           <span className="ranked-bar-value font-semibold text-[var(--text-primary)]">
-            {valueLabel}
+            <NumberOdometer value={valueLabel} />
           </span>
           <span className="ranked-bar-detail text-[var(--accent-link)] font-medium">
             {detailLabel}
@@ -414,5 +414,107 @@ export function RubberbandScroll({
     >
       {children}
     </motion.div>
+  );
+}
+
+const ODOMETER_DIGITS = [
+  '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+  '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+];
+
+function OdometerDigit({
+  digit,
+  delay,
+  duration,
+  inView,
+}: {
+  digit: number;
+  delay: number;
+  duration: number;
+  inView: boolean;
+}) {
+  const targetOffsetPct = -(10 + digit) * 5;
+  return (
+    <span className="relative inline-block h-[1.12em] overflow-hidden align-bottom tabular-nums">
+      <motion.span
+        aria-hidden="true"
+        className="flex flex-col will-change-transform"
+        initial={{ y: '0%', filter: 'blur(0px)' }}
+        animate={
+          inView
+            ? {
+                y: `${targetOffsetPct}%`,
+                filter: ['blur(0px)', 'blur(1.6px)', 'blur(0px)'],
+              }
+            : { y: '0%', filter: 'blur(0px)' }
+        }
+        transition={{
+          y: { duration, delay, ease: CHAYAN_EXPO },
+          filter: { duration, delay, times: [0, 0.42, 1], ease: 'easeOut' },
+        }}
+      >
+        {ODOMETER_DIGITS.map((d, idx) => (
+          <span key={idx} className="block h-[1.12em] leading-[1.12em] text-center">
+            {d}
+          </span>
+        ))}
+      </motion.span>
+    </span>
+  );
+}
+
+/**
+ * Transition #2 — Per-digit vertical rolling number odometer with subtle motion blur.
+ * Rolls each digit column with staggered timing when scrolled into view or updated.
+ * Renders static text under prefers-reduced-motion and preserves accessible screen-reader text.
+ */
+export function NumberOdometer({
+  value,
+  className = '',
+  duration = 0.92,
+  stagger = 0.08,
+}: {
+  value: string | number;
+  className?: string;
+  duration?: number;
+  stagger?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.25 });
+  const reduce = useReducedMotion();
+  const text = String(value);
+
+  if (reduce) {
+    return <span className={`tabular-nums ${className}`}>{text}</span>;
+  }
+
+  let digitIdx = 0;
+  return (
+    <span
+      ref={ref}
+      aria-label={text}
+      className={`inline-flex items-baseline tabular-nums ${className}`}
+    >
+      <span className="sr-only">{text}</span>
+      {Array.from(text).map((ch, i) => {
+        if (ch >= '0' && ch <= '9') {
+          const dIdx = digitIdx++;
+          return (
+            <OdometerDigit
+              key={`d-${i}`}
+              digit={Number(ch)}
+              delay={dIdx * stagger}
+              duration={duration + dIdx * 0.06}
+              inView={inView}
+            />
+          );
+        }
+        return (
+          <span key={`c-${i}`} aria-hidden="true" className="inline-block h-[1.12em] leading-[1.12em]">
+            {ch}
+          </span>
+        );
+      })}
+    </span>
   );
 }

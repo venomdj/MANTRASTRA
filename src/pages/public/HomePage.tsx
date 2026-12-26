@@ -8,6 +8,7 @@ import {
   CHAYAN_EASE,
   CHAYAN_RUBBER,
   FluidWaveDivider,
+  NumberOdometer,
   RankedBarRow,
   Reveal,
   RubberbandScroll,
@@ -443,7 +444,7 @@ export function HomePage() {
                       Sample breakdown for {previewStudent.name}
                     </p>
                     <p className="text-4xl lg:text-[42px] font-semibold text-[var(--text-primary)] tabular-nums tracking-[-0.025em] mt-1">
-                      {Math.round(previewReadiness.total)} / 100
+                      <NumberOdometer value={Math.round(previewReadiness.total)} duration={1.05} stagger={0.11} /> / 100
                     </p>
                   </div>
                 </div>
@@ -506,7 +507,7 @@ export function HomePage() {
                       <tr key={String(action)} className="row-interactive">
                         <td className="py-3.5 px-4 text-[var(--text-primary)]">{action}</td>
                         <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-[var(--accent-link)]">
-                          +{xp}
+                          +<NumberOdometer value={Number(xp)} duration={0.85} stagger={0.08} />
                         </td>
                         <td className="py-3.5 px-4 text-[var(--text-muted)]">{guard}</td>
                       </tr>

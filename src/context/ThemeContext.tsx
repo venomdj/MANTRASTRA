@@ -1,11 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'light' | 'dark';
 
+export interface ThemeWipeOrigin {
+  x: number;
+  y: number;
+}
+
 interface ThemeContextValue {
   theme: ThemeMode;
-  setTheme: (mode: ThemeMode) => void;
-  toggleTheme: () => void;
+  setTheme: (mode: ThemeMode, origin?: ThemeWipeOrigin) => void;
+  toggleTheme: (origin?: ThemeWipeOrigin) => void;
   chartColors: {
     series1: string;
     series2: string;
@@ -20,14 +26,18 @@ interface ThemeContextValue {
   };
 }
 
+interface ViewTransitionLike {
+  ready: Promise<void>;
+  finished: Promise<void>;
+}
+
 const THEME_STORAGE_KEY = 'chayan_theme';
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function getInitialTheme(): ThemeMode {
   try {
-    const stored =
-      localStorage.getItem(THEME_STORAGE_KEY);
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
   } catch {
     // ignore storage restrictions
@@ -38,27 +48,118 @@ function getInitialTheme(): ThemeMode {
   return 'light';
 }
 
+function applyThemeToDom(mode: ThemeMode) {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', mode);
+  root.classList.toggle('dark', mode === 'dark');
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    // ignore
+  }
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const wipingRef = useRef(false);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute('data-theme', theme);
-    root.classList.toggle('dark', theme === 'dark');
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // ignore
-    }
+    applyThemeToDom(theme);
   }, [theme]);
 
-  const setTheme = useCallback((mode: ThemeMode) => {
-    setThemeState(mode);
+  const transitionToTheme = useCallback((next: ThemeMode, origin?: ThemeWipeOrigin) => {
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => ViewTransitionLike;
+    };
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (
+      typeof doc.startViewTransition !== 'function' ||
+      prefersReduced ||
+      wipingRef.current
+    ) {
+      setThemeState(next);
+      return;
+    }
+
+    const x = origin?.x ?? window.innerWidth / 2;
+    const y = origin?.y ?? window.innerHeight / 2;
+    const maxDist = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    // Solid inner core radius of theme-wipe ink-splat SVG is ~23.6% of its box width;
+    // scaling to 5.0x maxDist ensures every corner is 100% covered.
+    const endSize = Math.ceil(maxDist * 5);
+
+    const root = document.documentElement;
+    wipingRef.current = true;
+    root.classList.add('theme-wiping');
+
+    let vt: ViewTransitionLike;
+    try {
+      vt = doc.startViewTransition(() => {
+        applyThemeToDom(next);
+        flushSync(() => {
+          setThemeState(next);
+        });
+      });
+    } catch {
+      root.classList.remove('theme-wiping');
+      wipingRef.current = false;
+      setThemeState(next);
+      return;
+    }
+
+    vt.ready
+      .then(() => {
+        root.animate(
+          [
+            {
+              maskSize: '0px 0px',
+              maskPosition: `${x}px ${y}px`,
+            },
+            {
+              maskSize: `${endSize}px ${endSize}px`,
+              maskPosition: `${x - endSize / 2}px ${y - endSize / 2}px`,
+            },
+          ],
+          {
+            duration: 780,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      })
+      .catch(() => {
+        // view transition aborted; DOM is already updated
+      });
+
+    vt.finished
+      .catch(() => {})
+      .finally(() => {
+        root.classList.remove('theme-wiping');
+        wipingRef.current = false;
+      });
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
+  const setTheme = useCallback(
+    (mode: ThemeMode, origin?: ThemeWipeOrigin) => {
+      if (mode === theme) return;
+      transitionToTheme(mode, origin);
+    },
+    [theme, transitionToTheme],
+  );
+
+  const toggleTheme = useCallback(
+    (origin?: ThemeWipeOrigin) => {
+      transitionToTheme(theme === 'light' ? 'dark' : 'light', origin);
+    },
+    [theme, transitionToTheme],
+  );
 
   const chartColors = useMemo(
     () =>
@@ -87,7 +188,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             tooltipBorder: '#5B8BA3',
             tooltipInk: '#0B2A3D',
           },
-    [theme]
+    [theme],
   );
 
   return (

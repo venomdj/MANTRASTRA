@@ -15,7 +15,13 @@ export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
   return (
     <motion.button
       type="button"
-      onClick={toggleTheme}
+      onClick={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        toggleTheme({
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        });
+      }}
       whileTap={reduce ? undefined : { scale: 0.88 }}
       transition={CHAYAN_RUBBER}
       aria-label={isDark ? 'Switch to Arctic Ice light theme' : 'Switch to Black Sesame dark theme'}
