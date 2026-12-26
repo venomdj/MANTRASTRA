@@ -59,6 +59,38 @@ function applyThemeToDom(mode: ThemeMode) {
   }
 }
 
+/**
+ * Generates an organic multi-lobe ink-splat CSS polygon() centered at (cx, cy).
+ * Uses a fixed vertex count across keyframes so the browser GPU interpolates every
+ * billowing lobe smoothly at 60-144fps inside ::view-transition-new(root).
+ */
+function buildOrganicWipePolygon(
+  cx: number,
+  cy: number,
+  baseRadius: number,
+  phase: number,
+  wobble: number,
+): string {
+  const N = 64;
+  const parts: string[] = [];
+  for (let i = 0; i < N; i++) {
+    const a = (Math.PI * 2 * i) / N;
+    const lobe =
+      1 +
+      wobble * (
+        0.16 * Math.sin(3 * a + phase) +
+        0.12 * Math.cos(5 * a - phase * 1.1) +
+        0.09 * Math.sin(8 * a + phase * 0.7) +
+        0.05 * Math.cos(13 * a + phase * 1.4)
+      );
+    const r = baseRadius * lobe;
+    const px = cx + r * Math.cos(a);
+    const py = cy + r * Math.sin(a);
+    parts.push(`${px.toFixed(1)}px ${py.toFixed(1)}px`);
+  }
+  return `polygon(${parts.join(', ')})`;
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
   const wipingRef = useRef(false);
@@ -80,6 +112,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       prefersReduced ||
       wipingRef.current
     ) {
+      applyThemeToDom(next);
       setThemeState(next);
       return;
     }
@@ -90,9 +123,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
     );
-    // Solid inner core radius of theme-wipe ink-splat SVG is ~23.6% of its box width;
-    // scaling to 5.0x maxDist ensures every corner is 100% covered.
-    const endSize = Math.ceil(maxDist * 5);
+    const endRadius = maxDist * 1.45;
 
     const root = document.documentElement;
     wipingRef.current = true;
@@ -109,6 +140,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       root.classList.remove('theme-wiping');
       wipingRef.current = false;
+      applyThemeToDom(next);
       setThemeState(next);
       return;
     }
@@ -118,16 +150,24 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         root.animate(
           [
             {
-              maskSize: '0px 0px',
-              maskPosition: `${x}px ${y}px`,
+              clipPath: buildOrganicWipePolygon(x, y, 4, 0.2, 1.0),
+              offset: 0,
             },
             {
-              maskSize: `${endSize}px ${endSize}px`,
-              maskPosition: `${x - endSize / 2}px ${y - endSize / 2}px`,
+              clipPath: buildOrganicWipePolygon(x, y, endRadius * 0.34, 0.75, 1.25),
+              offset: 0.36,
+            },
+            {
+              clipPath: buildOrganicWipePolygon(x, y, endRadius * 0.72, 1.3, 0.9),
+              offset: 0.72,
+            },
+            {
+              clipPath: buildOrganicWipePolygon(x, y, endRadius, 1.85, 0.15),
+              offset: 1,
             },
           ],
           {
-            duration: 780,
+            duration: 840,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'forwards',
             pseudoElement: '::view-transition-new(root)',

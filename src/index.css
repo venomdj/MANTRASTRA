@@ -791,12 +791,16 @@
   animation: rewardSettle 300ms var(--ease-out-expo) both;
 }
 
-/* Transition #1 — Organic ink-splat View Transition dark/light mode wipe */
+/* Transition #1 — Organic ink-splat View Transition dark/light mode wipe (GPU polygon) */
 html.theme-wiping,
 html.theme-wiping *,
 html.theme-wiping *::before,
 html.theme-wiping *::after {
   transition: none !important;
+}
+
+::view-transition-image-pair(root) {
+  isolation: isolate;
 }
 
 ::view-transition-old(root),
@@ -811,12 +815,6 @@ html.theme-wiping *::after {
 
 ::view-transition-new(root) {
   z-index: 9999;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Cpath fill='%23000' d='M804.1,470.0 Q845.3,500.0 839.4,538.1 Q833.4,576.1 809.0,606.6 Q784.6,637.0 757.6,660.5 Q730.6,683.9 704.1,703.3 Q677.6,722.7 652.5,743.6 Q627.3,764.4 593.4,762.6 Q559.5,760.8 529.8,767.7 Q500.0,774.6 467.9,778.1 Q435.7,781.5 408.0,765.0 Q380.3,748.6 345.7,742.8 Q311.0,737.0 275.9,721.9 Q240.7,706.8 211.0,680.2 Q181.2,653.5 184.4,612.4 Q187.6,571.3 221.5,535.7 Q255.3,500.0 256.8,472.4 Q258.2,444.8 255.6,412.9 Q253.0,381.0 261.2,348.6 Q269.4,316.1 289.5,288.7 Q309.7,261.4 340.5,247.1 Q371.3,232.8 399.8,209.2 Q428.2,185.5 464.1,185.1 Q500.0,184.6 533.5,195.5 Q567.0,206.3 601.7,211.6 Q636.3,217.0 657.6,246.3 Q678.9,275.7 690.4,307.3 Q702.0,338.9 707.4,368.2 Q712.8,397.5 737.8,418.8 Q762.8,440.0 804.1,470.0 Z'/%3E%3Cg fill='%23000'%3E%3Ccircle cx='175' cy='225' r='22'/%3E%3Ccircle cx='835' cy='210' r='26'/%3E%3Ccircle cx='130' cy='520' r='18'/%3E%3Ccircle cx='875' cy='480' r='20'/%3E%3Ccircle cx='220' cy='790' r='24'/%3E%3Ccircle cx='800' cy='785' r='28'/%3E%3Ccircle cx='495' cy='118' r='21'/%3E%3Ccircle cx='520' cy='882' r='19'/%3E%3Ccircle cx='315' cy='145' r='14'/%3E%3Ccircle cx='695' cy='142' r='15'/%3E%3Ccircle cx='145' cy='365' r='15'/%3E%3Ccircle cx='860' cy='645' r='16'/%3E%3Ccircle cx='345' cy='855' r='13'/%3E%3Ccircle cx='665' cy='865' r='14'/%3E%3Ccircle cx='890' cy='345' r='11'/%3E%3Ccircle cx='125' cy='675' r='12'/%3E%3Ccircle cx='250' cy='175' r='9'/%3E%3Ccircle cx='770' cy='170' r='10'/%3E%3Ccircle cx='760' cy='845' r='9'/%3E%3Ccircle cx='255' cy='845' r='10'/%3E%3C/g%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Cpath fill='%23000' d='M804.1,470.0 Q845.3,500.0 839.4,538.1 Q833.4,576.1 809.0,606.6 Q784.6,637.0 757.6,660.5 Q730.6,683.9 704.1,703.3 Q677.6,722.7 652.5,743.6 Q627.3,764.4 593.4,762.6 Q559.5,760.8 529.8,767.7 Q500.0,774.6 467.9,778.1 Q435.7,781.5 408.0,765.0 Q380.3,748.6 345.7,742.8 Q311.0,737.0 275.9,721.9 Q240.7,706.8 211.0,680.2 Q181.2,653.5 184.4,612.4 Q187.6,571.3 221.5,535.7 Q255.3,500.0 256.8,472.4 Q258.2,444.8 255.6,412.9 Q253.0,381.0 261.2,348.6 Q269.4,316.1 289.5,288.7 Q309.7,261.4 340.5,247.1 Q371.3,232.8 399.8,209.2 Q428.2,185.5 464.1,185.1 Q500.0,184.6 533.5,195.5 Q567.0,206.3 601.7,211.6 Q636.3,217.0 657.6,246.3 Q678.9,275.7 690.4,307.3 Q702.0,338.9 707.4,368.2 Q712.8,397.5 737.8,418.8 Q762.8,440.0 804.1,470.0 Z'/%3E%3Cg fill='%23000'%3E%3Ccircle cx='175' cy='225' r='22'/%3E%3Ccircle cx='835' cy='210' r='26'/%3E%3Ccircle cx='130' cy='520' r='18'/%3E%3Ccircle cx='875' cy='480' r='20'/%3E%3Ccircle cx='220' cy='790' r='24'/%3E%3Ccircle cx='800' cy='785' r='28'/%3E%3Ccircle cx='495' cy='118' r='21'/%3E%3Ccircle cx='520' cy='882' r='19'/%3E%3Ccircle cx='315' cy='145' r='14'/%3E%3Ccircle cx='695' cy='142' r='15'/%3E%3Ccircle cx='145' cy='365' r='15'/%3E%3Ccircle cx='860' cy='645' r='16'/%3E%3Ccircle cx='345' cy='855' r='13'/%3E%3Ccircle cx='665' cy='865' r='14'/%3E%3Ccircle cx='890' cy='345' r='11'/%3E%3Ccircle cx='125' cy='675' r='12'/%3E%3Ccircle cx='250' cy='175' r='9'/%3E%3Ccircle cx='770' cy='170' r='10'/%3E%3Ccircle cx='760' cy='845' r='9'/%3E%3Ccircle cx='255' cy='845' r='10'/%3E%3C/g%3E%3C/svg%3E");
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-mode: alpha;
-  mask-mode: alpha;
 }
 
 /* Mandatory reduced-motion fallback everywhere */
@@ -831,10 +829,6 @@ html.theme-wiping *::after {
     transition-duration: 0.01ms !important;
   }
 
-  ::view-transition-new(root) {
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-  }
   .btn-fluid::before {
     transition: none !important;
     transform: translate(-50%, -50%) scale(0) !important;

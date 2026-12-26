@@ -427,34 +427,37 @@ function OdometerDigit({
   delay,
   duration,
   inView,
+  replayKey,
 }: {
   digit: number;
   delay: number;
   duration: number;
   inView: boolean;
+  replayKey: number;
 }) {
-  const targetOffsetPct = -(10 + digit) * 5;
+  const targetOffsetEm = -(10 + digit) * 1.1;
   return (
-    <span className="relative inline-block h-[1.12em] overflow-hidden align-bottom tabular-nums">
+    <span className="relative inline-block h-[1.1em] leading-[1.1em] overflow-hidden align-bottom tabular-nums">
       <motion.span
+        key={replayKey}
         aria-hidden="true"
         className="flex flex-col will-change-transform"
-        initial={{ y: '0%', filter: 'blur(0px)' }}
+        initial={{ y: '0em', filter: 'blur(0px)' }}
         animate={
           inView
             ? {
-                y: `${targetOffsetPct}%`,
-                filter: ['blur(0px)', 'blur(1.6px)', 'blur(0px)'],
+                y: `${targetOffsetEm}em`,
+                filter: ['blur(0px)', 'blur(2.2px)', 'blur(0px)'],
               }
-            : { y: '0%', filter: 'blur(0px)' }
+            : { y: '0em', filter: 'blur(0px)' }
         }
         transition={{
           y: { duration, delay, ease: CHAYAN_EXPO },
-          filter: { duration, delay, times: [0, 0.42, 1], ease: 'easeOut' },
+          filter: { duration, delay, times: [0, 0.45, 1], ease: 'easeOut' },
         }}
       >
         {ODOMETER_DIGITS.map((d, idx) => (
-          <span key={idx} className="block h-[1.12em] leading-[1.12em] text-center">
+          <span key={idx} className="block h-[1.1em] leading-[1.1em] text-center">
             {d}
           </span>
         ))}
@@ -464,23 +467,27 @@ function OdometerDigit({
 }
 
 /**
- * Transition #2 — Per-digit vertical rolling number odometer with subtle motion blur.
- * Rolls each digit column with staggered timing when scrolled into view or updated.
+ * Transition #2 — Per-digit vertical rolling number odometer with vertical motion blur.
+ * Rolls each digit column with staggered timing when scrolled into view or replayed.
  * Renders static text under prefers-reduced-motion and preserves accessible screen-reader text.
  */
 export function NumberOdometer({
   value,
   className = '',
-  duration = 0.92,
-  stagger = 0.08,
+  duration = 1.25,
+  stagger = 0.13,
+  delay = 0.18,
+  replayKey = 0,
 }: {
   value: string | number;
   className?: string;
   duration?: number;
   stagger?: number;
+  delay?: number;
+  replayKey?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.25 });
+  const inView = useInView(ref, { once: true, amount: 0.35 });
   const reduce = useReducedMotion();
   const text = String(value);
 
@@ -503,14 +510,15 @@ export function NumberOdometer({
             <OdometerDigit
               key={`d-${i}`}
               digit={Number(ch)}
-              delay={dIdx * stagger}
-              duration={duration + dIdx * 0.06}
+              delay={delay + dIdx * stagger}
+              duration={duration + dIdx * 0.08}
               inView={inView}
+              replayKey={replayKey}
             />
           );
         }
         return (
-          <span key={`c-${i}`} aria-hidden="true" className="inline-block h-[1.12em] leading-[1.12em]">
+          <span key={`c-${i}`} aria-hidden="true" className="inline-block h-[1.1em] leading-[1.1em]">
             {ch}
           </span>
         );

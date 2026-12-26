@@ -132,6 +132,7 @@ export function HomePage() {
   const navigate = useNavigate();
   const { state, enterDemoRole } = useApp();
   const reduce = useReducedMotion();
+  const [odometerReplay, setOdometerReplay] = useState(0);
 
   const previewStudent = state.profiles.find((p) => p.id === 'stu-01') || state.profiles[0];
   const previewReadiness = computeStudentReadiness(previewStudent, state.skill_nodes.length);
@@ -437,14 +438,18 @@ export function HomePage() {
                 </p>
               </div>
 
-              <div className="neu-panel rounded-[20px] p-5 sm:p-6 space-y-4">
+              <div
+                onClick={() => setOdometerReplay((k) => k + 1)}
+                title="Click to replay number odometer"
+                className="neu-panel rounded-[20px] p-5 sm:p-6 space-y-4 cursor-pointer"
+              >
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
                   <div>
                     <p className="text-[13px] text-[var(--text-muted)]">
                       Sample breakdown for {previewStudent.name}
                     </p>
                     <p className="text-4xl lg:text-[42px] font-semibold text-[var(--text-primary)] tabular-nums tracking-[-0.025em] mt-1">
-                      <NumberOdometer value={Math.round(previewReadiness.total)} duration={1.05} stagger={0.11} /> / 100
+                      <NumberOdometer value={Math.round(previewReadiness.total)} duration={1.3} stagger={0.14} replayKey={odometerReplay} /> / 100
                     </p>
                   </div>
                 </div>
