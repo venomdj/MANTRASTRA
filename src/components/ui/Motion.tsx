@@ -8,9 +8,16 @@ export const CHAYAN_SPRING = { duration: 0.28, ease: CHAYAN_EASE };
 /** Silky fluid spring for toggles, pills, and floating chrome */
 export const CHAYAN_RUBBER = {
   type: 'spring' as const,
-  stiffness: 250,
-  damping: 25,
-  mass: 0.88,
+  stiffness: 230,
+  damping: 26,
+  mass: 0.9,
+};
+/** Ultra-smooth critically damped glide for navbar pill */
+export const CHAYAN_NAV_SPRING = {
+  type: 'spring' as const,
+  stiffness: 195,
+  damping: 29,
+  mass: 0.95,
 };
 export const CHAYAN_RUBBER_SOFT = {
   type: 'spring' as const,
@@ -172,11 +179,11 @@ export function RankedBarRow({
       className={`ranked-bar-row group rounded-[10px] px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] ${className}`}
       aria-label={`${label}: ${valueLabel} (${detailLabel})`}
     >
-      <div className="flex items-center justify-between gap-4 text-sm">
+      <div className="flex items-center justify-between gap-4 text-[15px] sm:text-base">
         <span className={`truncate ${highlight ? 'font-semibold text-[var(--text-primary)]' : 'font-medium text-[var(--text-primary)]'}`}>
           {label}
         </span>
-        <span className="inline-grid items-center justify-items-end font-mono text-xs sm:text-[13px] tabular-nums shrink-0 min-w-[116px]">
+        <span className="inline-grid items-center justify-items-end font-mono text-[13px] sm:text-[14px] tabular-nums shrink-0 min-w-[122px]">
           <span className="ranked-bar-value font-semibold text-[var(--text-primary)]">
             {valueLabel}
           </span>

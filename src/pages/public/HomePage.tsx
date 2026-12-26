@@ -8,7 +8,6 @@ import {
   CHAYAN_EASE,
   CHAYAN_RUBBER,
   FluidWaveDivider,
-  MaskedReveal,
   RankedBarRow,
   Reveal,
   RubberbandScroll,
@@ -131,6 +130,7 @@ function ChapterJumper() {
 export function HomePage() {
   const navigate = useNavigate();
   const { state, enterDemoRole } = useApp();
+  const reduce = useReducedMotion();
 
   const previewStudent = state.profiles.find((p) => p.id === 'stu-01') || state.profiles[0];
   const previewReadiness = computeStudentReadiness(previewStudent, state.skill_nodes.length);
@@ -143,30 +143,44 @@ export function HomePage() {
         <div className="hero-ambient" aria-hidden="true" />
         <div className="relative z-10 w-full min-h-[calc(100svh-112px)] px-4 sm:px-6 lg:px-10 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
           <RubberbandScroll intensity={0.85} className="w-full flex flex-col items-center gap-8 sm:gap-10">
-            <h1 className="w-full max-w-[16ch] sm:max-w-none mx-auto text-[clamp(2.65rem,7.2vw,6.8rem)] font-semibold tracking-[-0.038em] leading-[0.98] text-[var(--text-primary)] text-balance">
-              <MaskedReveal delay={0.04}>Campus placements,</MaskedReveal>
-              <MaskedReveal delay={0.14}>structured for clarity</MaskedReveal>
+            <h1 className="w-full max-w-[16ch] sm:max-w-none mx-auto text-[clamp(2.85rem,7.6vw,7.25rem)] font-semibold tracking-[-0.038em] leading-[0.98] text-[var(--text-primary)] text-balance overflow-hidden pb-[0.06em]">
+              <motion.span
+                className="block will-change-transform"
+                initial={reduce ? false : { x: '-38vw', opacity: 0 }}
+                animate={{ x: '0vw', opacity: 1 }}
+                transition={{ duration: 1.05, delay: 0.05, ease: CHAYAN_EASE }}
+              >
+                Campus placements,
+              </motion.span>
+              <motion.span
+                className="block will-change-transform"
+                initial={reduce ? false : { x: '38vw', opacity: 0 }}
+                animate={{ x: '0vw', opacity: 1 }}
+                transition={{ duration: 1.05, delay: 0.05, ease: CHAYAN_EASE }}
+              >
+                structured for clarity
+              </motion.span>
             </h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={reduce ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 0.24, ease: CHAYAN_EASE }}
-              className="text-base sm:text-lg lg:text-xl text-[var(--text-muted)] leading-relaxed max-w-[62ch] mx-auto"
+              transition={{ duration: 0.78, delay: 0.36, ease: CHAYAN_EASE }}
+              className="text-lg sm:text-xl lg:text-[22px] text-[var(--text-muted)] leading-relaxed max-w-[64ch] mx-auto"
             >
               Discover every drive you qualify for, see exactly why any rule failed, prepare with a transparent readiness score, and coordinate campus rounds in one workspace for MMMUT.
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, y: 14, scale: 0.96 }}
+              initial={reduce ? false : { opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.68, delay: 0.34, ease: CHAYAN_EASE }}
+              transition={{ duration: 0.72, delay: 0.48, ease: CHAYAN_EASE }}
               className="pt-2 flex justify-center"
             >
               <Button
                 size="lg"
                 variant="primary"
-                className="px-10 py-4 text-base min-h-14 shadow-[var(--surface-shadow)]"
+                className="px-11 py-4 text-[17px] min-h-14 shadow-[var(--surface-shadow)]"
                 onClick={() => navigate('/signup')}
               >
                 Get started
@@ -183,11 +197,11 @@ export function HomePage() {
         <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <SectionFlow intensity={0.85}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            <Reveal className="lg:col-span-4 space-y-3">
-              <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
+            <Reveal className="lg:col-span-4 space-y-4">
+              <h2 className="text-[28px] sm:text-[38px] lg:text-[42px] font-medium tracking-[-0.028em] leading-[1.12] text-[var(--text-primary)]">
                 Built for the friction points of campus placements
               </h2>
-              <p className="text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
+              <p className="text-[15px] sm:text-base lg:text-[17px] text-[var(--text-muted)] leading-relaxed">
                 CHAYAN replaces scattered notices, manual eligibility sheets, and disconnected preparation notes with one shared operational record.
               </p>
             </Reveal>
@@ -211,10 +225,10 @@ export function HomePage() {
                   key={item.title}
                   className="py-6 px-3 -mx-3 rounded-[14px] grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 row-interactive"
                 >
-                  <h3 className="sm:col-span-5 text-base font-semibold text-[var(--text-primary)]">
+                  <h3 className="sm:col-span-5 text-[18px] lg:text-[19px] font-semibold text-[var(--text-primary)] leading-snug">
                     {item.title}
                   </h3>
-                  <p className="sm:col-span-7 text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
+                  <p className="sm:col-span-7 text-[15px] sm:text-base lg:text-[17px] text-[var(--text-muted)] leading-relaxed">
                     {item.body}
                   </p>
                 </StaggerItem>
@@ -231,11 +245,11 @@ export function HomePage() {
       <section id="roles" className="relative bg-[var(--bg-canvas)]">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <SectionFlow intensity={0.9} className="space-y-8">
-          <Reveal className="max-w-3xl space-y-2.5">
-            <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
+          <Reveal className="max-w-3xl space-y-3">
+            <h2 className="text-[28px] sm:text-[38px] lg:text-[42px] font-medium tracking-[-0.028em] leading-[1.12] text-[var(--text-primary)]">
               Three distinct portals, one shared dataset
             </h2>
-            <p className="text-sm sm:text-[15px] text-[var(--text-muted)]">
+            <p className="text-[15px] sm:text-base lg:text-[17px] text-[var(--text-muted)]">
               Updates made in one portal reflect immediately across the other two inside this local demo environment.
             </p>
           </Reveal>
@@ -272,14 +286,14 @@ export function HomePage() {
             ].map((entry) => (
               <StaggerItem
                 key={entry.role}
-                className="neu-panel neu-interactive rounded-[16px] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-[minmax(0,176px)_minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,220px)_minmax(0,1fr)_auto] gap-5 lg:gap-8 items-start lg:items-center"
+                className="neu-panel neu-interactive rounded-[16px] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-[minmax(0,190px)_minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)_auto] gap-5 lg:gap-8 items-start lg:items-center"
               >
                 <div>
-                  <h3 className="text-xl font-semibold text-[var(--text-primary)] tracking-[-0.02em]">
+                  <h3 className="text-[22px] lg:text-[25px] font-semibold text-[var(--text-primary)] tracking-[-0.02em]">
                     {entry.title}
                   </h3>
                 </div>
-                <p className="text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
+                <p className="text-[15px] sm:text-base lg:text-[17px] text-[var(--text-muted)] leading-relaxed">
                   {entry.summary}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-[178px_178px] gap-2.5 w-full sm:w-auto lg:justify-self-end">
@@ -316,21 +330,21 @@ export function HomePage() {
       <section id="how-it-works" className="relative bg-[var(--bg-surface)]">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <SectionFlow intensity={0.85} className="space-y-8">
-          <Reveal className="max-w-3xl space-y-2.5">
-            <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
+          <Reveal className="max-w-3xl space-y-3">
+            <h2 className="text-[28px] sm:text-[38px] lg:text-[42px] font-medium tracking-[-0.028em] leading-[1.12] text-[var(--text-primary)]">
               How placement drives move through CHAYAN
             </h2>
-            <p className="text-sm sm:text-[15px] text-[var(--text-muted)]">
+            <p className="text-[15px] sm:text-base lg:text-[17px] text-[var(--text-muted)]">
               Student progress and T&amp;P coordination stay aligned at each step from publication to confirmed outcome.
             </p>
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
             <Reveal className="space-y-4">
-              <h3 className="text-base font-semibold text-[var(--text-primary)] pb-3 border-b border-[var(--border-subtle)]">
+              <h3 className="text-[18px] lg:text-[20px] font-semibold text-[var(--text-primary)] pb-3 border-b border-[var(--border-subtle)]">
                 Student workflow
               </h3>
-              <ol className="space-y-1.5">
+              <ol className="space-y-2">
                 {[
                   ['Discover a drive', 'Browse open placement drives with clear package, deadline, and branch details.'],
                   ['Check eligibility', 'Review pass/fail output across CGPA, active backlogs, branch, and study year.'],
@@ -340,14 +354,14 @@ export function HomePage() {
                 ].map(([title, desc], i) => (
                   <li
                     key={title}
-                    className="grid grid-cols-[36px_1fr] gap-3 py-2.5 px-3 -mx-3 rounded-[12px] row-interactive"
+                    className="grid grid-cols-[40px_1fr] gap-3 py-3 px-3 -mx-3 rounded-[12px] row-interactive"
                   >
-                    <span className="text-xs font-mono font-semibold text-[var(--accent-link)] pt-0.5 tabular-nums">
+                    <span className="text-[13px] font-mono font-semibold text-[var(--accent-link)] pt-0.5 tabular-nums">
                       0{i + 1}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
-                      <p className="text-sm text-[var(--text-muted)] mt-0.5">{desc}</p>
+                      <p className="text-[15px] sm:text-[16.5px] font-semibold text-[var(--text-primary)]">{title}</p>
+                      <p className="text-[14px] sm:text-[15.5px] text-[var(--text-muted)] mt-0.5 leading-relaxed">{desc}</p>
                     </div>
                   </li>
                 ))}
@@ -355,10 +369,10 @@ export function HomePage() {
             </Reveal>
 
             <Reveal delay={0.08} className="space-y-4">
-              <h3 className="text-base font-semibold text-[var(--text-primary)] pb-3 border-b border-[var(--border-subtle)]">
+              <h3 className="text-[18px] lg:text-[20px] font-semibold text-[var(--text-primary)] pb-3 border-b border-[var(--border-subtle)]">
                 Admin / T&amp;P workflow
               </h3>
-              <ol className="space-y-1.5">
+              <ol className="space-y-2">
                 {[
                   ['Review and publish', 'Verify companies, edit submitted drive criteria, and control official publication.'],
                   ['Auto-filter eligible list', 'Compute eligible, ineligible, and incomplete-profile counts immediately.'],
@@ -368,14 +382,14 @@ export function HomePage() {
                 ].map(([title, desc], i) => (
                   <li
                     key={title}
-                    className="grid grid-cols-[36px_1fr] gap-3 py-2.5 px-3 -mx-3 rounded-[12px] row-interactive"
+                    className="grid grid-cols-[40px_1fr] gap-3 py-3 px-3 -mx-3 rounded-[12px] row-interactive"
                   >
-                    <span className="text-xs font-mono font-semibold text-[var(--accent-link)] pt-0.5 tabular-nums">
+                    <span className="text-[13px] font-mono font-semibold text-[var(--accent-link)] pt-0.5 tabular-nums">
                       0{i + 1}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
-                      <p className="text-sm text-[var(--text-muted)] mt-0.5">{desc}</p>
+                      <p className="text-[15px] sm:text-[16.5px] font-semibold text-[var(--text-primary)]">{title}</p>
+                      <p className="text-[14px] sm:text-[15.5px] text-[var(--text-muted)] mt-0.5 leading-relaxed">{desc}</p>
                     </div>
                   </li>
                 ))}
@@ -394,11 +408,11 @@ export function HomePage() {
           <SectionFlow intensity={0.9}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <Reveal className="lg:col-span-6 space-y-6">
-              <div className="space-y-2.5">
-                <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
+              <div className="space-y-3">
+                <h2 className="text-[28px] sm:text-[38px] lg:text-[42px] font-medium tracking-[-0.028em] leading-[1.12] text-[var(--text-primary)]">
                   Placement readiness built on real preparation
                 </h2>
-                <p className="text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
+                <p className="text-[15px] sm:text-base lg:text-[17px] text-[var(--text-muted)] leading-relaxed">
                   Every Readiness Quest point maps to a verifiable action. Hover or focus any bar below to swap raw score for its weighted contribution.
                 </p>
               </div>
@@ -406,10 +420,10 @@ export function HomePage() {
               <div className="neu-panel rounded-[20px] p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
                   <div>
-                    <p className="text-xs text-[var(--text-muted)]">
+                    <p className="text-[13px] text-[var(--text-muted)]">
                       Sample breakdown for {previewStudent.name}
                     </p>
-                    <p className="text-3xl font-semibold text-[var(--text-primary)] tabular-nums tracking-[-0.025em] mt-0.5">
+                    <p className="text-4xl lg:text-[42px] font-semibold text-[var(--text-primary)] tabular-nums tracking-[-0.025em] mt-1">
                       {Math.round(previewReadiness.total)} / 100
                     </p>
                   </div>
@@ -443,18 +457,18 @@ export function HomePage() {
                   />
                 </div>
 
-                <p className="text-xs text-[var(--text-muted)] pt-1">
+                <p className="text-[13px] sm:text-sm text-[var(--text-muted)] pt-1">
                   Formula: {READINESS_WEIGHTS.skillTree * 100}% skill tree + {READINESS_WEIGHTS.profileCompleteness * 100}% profile + {READINESS_WEIGHTS.mockInterviewAvg * 100}% mock interviews + {READINESS_WEIGHTS.activityLast30Days * 100}% activity.
                 </p>
               </div>
             </Reveal>
 
             <Reveal delay={0.08} className="lg:col-span-6 space-y-4">
-              <h3 className="text-base font-semibold text-[var(--text-primary)]">
+              <h3 className="text-[18px] lg:text-[20px] font-semibold text-[var(--text-primary)]">
                 Proposed XP rules (daily cap: 150 XP)
               </h3>
               <div className="neu-panel overflow-x-auto rounded-[16px]">
-                <table className="w-full text-left border-collapse text-sm">
+                <table className="w-full text-left border-collapse text-[15px]">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]">
                       <th className="py-3.5 px-4 font-medium text-[var(--text-secondary)]">Verified action</th>
@@ -481,7 +495,7 @@ export function HomePage() {
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+              <p className="text-[13px] sm:text-sm text-[var(--text-muted)] leading-relaxed">
                 Level formula: <span className="font-mono text-[var(--text-secondary)]">1 + floor(total XP / 200)</span>. Season leaderboards rank XP earned in the current placement season so newcomers start on equal footing.
               </p>
             </Reveal>
@@ -496,18 +510,18 @@ export function HomePage() {
       <section className="relative bg-[var(--bg-surface)]">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <SectionFlow intensity={0.85} className="space-y-8">
-          <Reveal className="max-w-3xl space-y-2.5">
-            <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
+          <Reveal className="max-w-3xl space-y-3">
+            <h2 className="text-[28px] sm:text-[38px] lg:text-[42px] font-medium tracking-[-0.028em] leading-[1.12] text-[var(--text-primary)]">
               Drive automation mapped to everyday triggers
             </h2>
-            <p className="text-sm sm:text-[15px] text-[var(--text-muted)]">
+            <p className="text-[15px] sm:text-base lg:text-[17px] text-[var(--text-muted)]">
               Simulated locally in this frontend demo using a shared activity log. Ready to connect to Supabase triggers and scheduled jobs.
             </p>
           </Reveal>
 
           <Reveal>
             <div className="neu-panel overflow-x-auto rounded-[16px] bg-[var(--bg-canvas)]">
-              <table className="w-full text-left border-collapse text-sm">
+              <table className="w-full text-left border-collapse text-[15px]">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]">
                     <th className="py-3.5 px-4 font-medium text-[var(--text-secondary)]">Trigger</th>
@@ -539,11 +553,11 @@ export function HomePage() {
           <SectionFlow intensity={0.8}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <Reveal className="lg:col-span-5">
-              <h2 className="text-2xl sm:text-[34px] font-medium tracking-[-0.028em] leading-[1.16] text-[var(--text-primary)]">
+              <h2 className="text-[28px] sm:text-[38px] lg:text-[42px] font-medium tracking-[-0.028em] leading-[1.12] text-[var(--text-primary)]">
                 One workspace where governance stays clear
               </h2>
             </Reveal>
-            <Reveal delay={0.08} className="lg:col-span-7 space-y-4 text-sm sm:text-[15px] text-[var(--text-muted)] leading-relaxed">
+            <Reveal delay={0.08} className="lg:col-span-7 space-y-4 text-[15px] sm:text-base lg:text-[17px] text-[var(--text-muted)] leading-relaxed">
               <p>
                 CHAYAN keeps company coordination structured without removing university oversight. Organisations submit drive requests, review only their own applicants, and send shortlist recommendations. Admin / T&amp;P retains final authority over verification, publication, official exports, and confirmed round outcomes.
               </p>
@@ -553,7 +567,7 @@ export function HomePage() {
               <div className="pt-2">
                 <Link
                   to="/about"
-                  className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-link)] underline decoration-[var(--border-control)] underline-offset-4 hover:decoration-[var(--accent-link)] transition-colors"
+                  className="group inline-flex items-center gap-1.5 text-[15px] sm:text-base font-semibold text-[var(--accent-link)] underline decoration-[var(--border-control)] underline-offset-4 hover:decoration-[var(--accent-link)] transition-colors"
                 >
                   <span>Read how the architecture maps to future backend integration</span>
                   <ArrowUpRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
@@ -571,10 +585,10 @@ export function HomePage() {
         <Reveal>
           <div className="neu-panel rounded-[24px] p-8 sm:p-12 lg:p-14 bg-[var(--bg-surface-muted)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-2xl space-y-3">
-              <h2 className="text-2xl sm:text-[36px] font-semibold text-[var(--text-primary)] tracking-[-0.025em] leading-[1.1]">
+              <h2 className="text-[28px] sm:text-[40px] lg:text-[44px] font-semibold text-[var(--text-primary)] tracking-[-0.025em] leading-[1.08]">
                 Explore CHAYAN across all three portals
               </h2>
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+              <p className="text-[15px] sm:text-lg text-[var(--text-secondary)] leading-relaxed">
                 Create a demo student or company profile, or enter any role preview directly. Admin / T&amp;P access is provisioned by the university.
               </p>
             </div>

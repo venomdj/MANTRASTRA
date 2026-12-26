@@ -5,7 +5,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useApp } from '../../context/AppContext';
 import { ChayanWordmark } from '../ui/Brand';
-import { CHAYAN_EASE, CHAYAN_RUBBER, FluidWaveDivider, PageTransition, ScrollProgressBar } from '../ui/Motion';
+import { CHAYAN_EASE, CHAYAN_NAV_SPRING, CHAYAN_RUBBER, FluidWaveDivider, PageTransition, ScrollProgressBar } from '../ui/Motion';
 import { Button } from '../ui/Primitives';
 
 export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
@@ -145,22 +145,23 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <ChayanWordmark />
             </Link>
 
-            {/* Primary nav with sliding pill hover/active indicator (visible md+) */}
+            {/* Primary nav with spread spacing & convex bulged-out sliding pill (visible md+) */}
             <nav
               aria-label="Primary"
               onMouseLeave={() => setHoveredNav(null)}
-              className="hidden md:flex items-center gap-0.5"
+              className="hidden md:flex items-center gap-1 lg:gap-4 xl:gap-7 2xl:gap-10"
             >
               {PUBLIC_LINKS.map((link) => {
                 const isHash = link.href.startsWith('/#');
                 const hashId = isHash ? link.href.slice(2) : null;
                 const isCurrent = !isHash && link.href === location.pathname;
                 const isActiveSection = isHash && location.pathname === '/' && activeSection === hashId;
+                const isHighlighted = isCurrent || isActiveSection || hoveredNav === link.label;
                 const showPill =
                   hoveredNav === link.label || (!hoveredNav && (isCurrent || isActiveSection));
 
                 return (
-                  <button
+                  <motion.button
                     key={link.label}
                     type="button"
                     aria-current={isCurrent ? 'page' : undefined}
@@ -168,8 +169,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     onFocus={() => setHoveredNav(link.label)}
                     onBlur={() => setHoveredNav(null)}
                     onClick={() => handleNavClick(link.href)}
-                    className={`relative px-4 py-2 rounded-full text-[14px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      isCurrent || isActiveSection || hoveredNav === link.label
+                    animate={{ scale: showPill ? 1.04 : 1 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={CHAYAN_NAV_SPRING}
+                    className={`relative px-3.5 lg:px-5 xl:px-6 py-2.5 rounded-full text-[14px] lg:text-[15.5px] xl:text-[16px] font-medium tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-300 ${
+                      isHighlighted
                         ? 'text-[var(--text-primary)]'
                         : 'text-[var(--text-muted)]'
                     }`}
@@ -177,13 +181,13 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     {showPill ? (
                       <motion.span
                         layoutId="public-nav-pill"
-                        transition={CHAYAN_RUBBER}
+                        transition={CHAYAN_NAV_SPRING}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-[var(--nav-pill-bg)] border border-[var(--border-subtle)] shadow-[var(--neu-pressed-sm)] pointer-events-none"
+                        className="nav-pill-raised absolute inset-0 rounded-full pointer-events-none"
                       />
                     ) : null}
                     <span className="relative z-10">{link.label}</span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </nav>
