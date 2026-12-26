@@ -725,7 +725,8 @@ export function CompanyAnalyticsPage() {
   const { chartColors } = useTheme();
 
   const appsByDrive = ownDrives.map((d) => ({
-    name: d.role_title.length > 18 ? `${d.role_title.slice(0, 18)}…` : d.role_title,
+    name: d.role_title.length > 15 ? `${d.role_title.slice(0, 14).trimEnd()}…` : d.role_title,
+    fullName: d.role_title,
     applicants: ownApplications.filter((a) => a.drive_id === d.id).length,
   }));
 
@@ -748,11 +749,11 @@ export function CompanyAnalyticsPage() {
           <h2 className="text-base font-semibold text-[var(--ink)]">Applications per drive</h2>
           <div className="h-[280px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={appsByDrive}>
+              <BarChart data={appsByDrive} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
                 <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" interval={0} tick={{ fill: chartColors.axis, fontSize: 11 }} axisLine={{ stroke: chartColors.grid }} tickLine={false} />
+                <XAxis dataKey="name" interval={0} angle={-20} textAnchor="end" height={56} tick={{ fill: chartColors.axis, fontSize: 11 }} axisLine={{ stroke: chartColors.grid }} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: chartColors.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ backgroundColor: chartColors.tooltipBg, border: `1px solid ${chartColors.tooltipBorder}`, color: chartColors.tooltipInk, borderRadius: 8 }} />
+                <Tooltip labelFormatter={(_, p) => p?.[0]?.payload?.fullName || ''} contentStyle={{ backgroundColor: chartColors.tooltipBg, border: `1px solid ${chartColors.tooltipBorder}`, color: chartColors.tooltipInk, borderRadius: 8 }} />
                 <Bar dataKey="applicants" fill={chartColors.series1} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
