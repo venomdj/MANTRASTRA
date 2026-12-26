@@ -1,5 +1,5 @@
-import { useRef, type ReactNode } from 'react';
-import { motion, useInView, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 
 export const CHAYAN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const CHAYAN_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -164,7 +164,11 @@ export function RankedBarRow({
   ratio,
   highlight = false,
   className = '',
+  replayKey,
+  viewMargin,
 }: {
+  replayKey?: number;
+  viewMargin?: '0px 0px -12% 0px';
   label: string;
   valueLabel: string;
   detailLabel: string;
@@ -185,7 +189,7 @@ export function RankedBarRow({
         </span>
         <span className="inline-grid items-center justify-items-end font-mono text-[13px] sm:text-[14px] tabular-nums shrink-0 min-w-[122px]">
           <span className="ranked-bar-value font-semibold text-[var(--text-primary)]">
-            <NumberOdometer value={valueLabel} />
+            <NumberOdometer value={valueLabel} replayKey={replayKey} viewMargin={viewMargin} />
           </span>
           <span className="ranked-bar-detail text-[var(--accent-link)] font-medium">
             {detailLabel}
@@ -435,33 +439,50 @@ function OdometerDigit({
   inView: boolean;
   replayKey: number;
 }) {
-  const targetOffsetEm = -(10 + digit) * 1.1;
+  const filterId = useId();
+  const slot = useRef<HTMLSpanElement>(null);
+  const column = useRef<HTMLSpanElement>(null);
+  const blur = useRef<SVGFEGaussianBlurElement>(null);
+  const lastReplay = useRef(replayKey);
+
+  useEffect(() => {
+    if (!inView || !column.current) return;
+    const replayed = lastReplay.current !== replayKey;
+    lastReplay.current = replayKey;
+    const to = `${-(10 + digit) * 1.1}em`;
+    const setBlur = (v: number) => {
+      blur.current?.setAttribute('stdDeviation', `0 ${v.toFixed(2)}`);
+      if (slot.current) slot.current.style.filter = v > 0.05 ? `url("#${filterId}")` : '';
+    };
+    const roll = animate(column.current, { y: replayed ? ['0em', to] : to }, { duration, delay, ease: CHAYAN_EXPO });
+    const smear = animate(0, 1, {
+      duration: duration * 0.7,
+      delay,
+      ease: 'linear',
+      onUpdate: (p) => setBlur(2.6 * Math.sin(Math.PI * p)),
+      onComplete: () => setBlur(0),
+    });
+    return () => {
+      roll.stop();
+      smear.stop();
+      setBlur(0);
+    };
+  }, [inView, digit, replayKey, delay, duration, filterId]);
+
   return (
-    <span className="relative inline-block h-[1.1em] leading-[1.1em] overflow-hidden align-bottom tabular-nums">
-      <motion.span
-        key={replayKey}
-        aria-hidden="true"
-        className="flex flex-col will-change-transform"
-        initial={{ y: '0em', filter: 'blur(0px)' }}
-        animate={
-          inView
-            ? {
-                y: `${targetOffsetEm}em`,
-                filter: ['blur(0px)', 'blur(2.2px)', 'blur(0px)'],
-              }
-            : { y: '0em', filter: 'blur(0px)' }
-        }
-        transition={{
-          y: { duration, delay, ease: CHAYAN_EXPO },
-          filter: { duration, delay, times: [0, 0.45, 1], ease: 'easeOut' },
-        }}
-      >
+    <span ref={slot} aria-hidden="true" className="inline-block h-[1.1em] leading-[1.1em] overflow-clip tabular-nums">
+      <svg className="absolute w-0 h-0" focusable="false">
+        <filter id={filterId} x="0" y="-20%" width="100%" height="140%">
+          <feGaussianBlur ref={blur} stdDeviation="0 0" />
+        </filter>
+      </svg>
+      <span ref={column} className="flex flex-col">
         {ODOMETER_DIGITS.map((d, idx) => (
           <span key={idx} className="block h-[1.1em] leading-[1.1em] text-center">
             {d}
           </span>
         ))}
-      </motion.span>
+      </span>
     </span>
   );
 }
@@ -478,7 +499,9 @@ export function NumberOdometer({
   stagger = 0.13,
   delay = 0.18,
   replayKey = 0,
+  viewMargin = '0px',
 }: {
+  viewMargin?: `${number}px` | `${number}px ${number}px ${number}% ${number}px`;
   value: string | number;
   className?: string;
   duration?: number;
@@ -487,7 +510,7 @@ export function NumberOdometer({
   replayKey?: number;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const inView = useInView(ref, { once: true, amount: 0.35, margin: viewMargin });
   const reduce = useReducedMotion();
   const text = String(value);
 
@@ -499,7 +522,6 @@ export function NumberOdometer({
   return (
     <span
       ref={ref}
-      aria-label={text}
       className={`inline-flex items-baseline tabular-nums ${className}`}
     >
       <span className="sr-only">{text}</span>
@@ -508,7 +530,7 @@ export function NumberOdometer({
           const dIdx = digitIdx++;
           return (
             <OdometerDigit
-              key={`d-${i}`}
+              key={`d-${text.length - i}`}
               digit={Number(ch)}
               delay={delay + dIdx * stagger}
               duration={duration + dIdx * 0.08}
@@ -518,7 +540,7 @@ export function NumberOdometer({
           );
         }
         return (
-          <span key={`c-${i}`} aria-hidden="true" className="inline-block h-[1.1em] leading-[1.1em]">
+          <span key={`c-${text.length - i}`} aria-hidden="true" className="inline-block h-[1.1em] leading-[1.1em]">
             {ch}
           </span>
         );

@@ -449,13 +449,15 @@ export function HomePage() {
                       Sample breakdown for {previewStudent.name}
                     </p>
                     <p className="text-4xl lg:text-[42px] font-semibold text-[var(--text-primary)] tabular-nums tracking-[-0.025em] mt-1">
-                      <NumberOdometer value={Math.round(previewReadiness.total)} duration={1.3} stagger={0.14} replayKey={odometerReplay} /> / 100
+                      <NumberOdometer value={Math.round(previewReadiness.total)} duration={1.3} stagger={0.14} replayKey={odometerReplay} viewMargin="0px 0px -12% 0px" /> / 100
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-1">
                   <RankedBarRow
+                    replayKey={odometerReplay}
+                    viewMargin="0px 0px -12% 0px"
                     highlight
                     label="Skill tree (40% weight)"
                     valueLabel={`${Math.round(previewReadiness.skillTree.raw)}%`}
@@ -463,18 +465,24 @@ export function HomePage() {
                     ratio={previewReadiness.skillTree.raw / 100}
                   />
                   <RankedBarRow
+                    replayKey={odometerReplay}
+                    viewMargin="0px 0px -12% 0px"
                     label="Mock interview avg (25% weight)"
                     valueLabel={`${Math.round(previewReadiness.mockInterviewAvg.raw)}%`}
                     detailLabel={`+${previewReadiness.mockInterviewAvg.weighted.toFixed(1)} pts`}
                     ratio={previewReadiness.mockInterviewAvg.raw / 100}
                   />
                   <RankedBarRow
+                    replayKey={odometerReplay}
+                    viewMargin="0px 0px -12% 0px"
                     label="Profile completeness (20% weight)"
                     valueLabel={`${Math.round(previewReadiness.profileCompleteness.raw)}%`}
                     detailLabel={`+${previewReadiness.profileCompleteness.weighted.toFixed(1)} pts`}
                     ratio={previewReadiness.profileCompleteness.raw / 100}
                   />
                   <RankedBarRow
+                    replayKey={odometerReplay}
+                    viewMargin="0px 0px -12% 0px"
                     label="Active days in last 30d (15% weight)"
                     valueLabel={`${Math.round(previewReadiness.activityLast30Days.raw)}%`}
                     detailLabel={`+${previewReadiness.activityLast30Days.weighted.toFixed(1)} pts`}
@@ -511,7 +519,7 @@ export function HomePage() {
                     ].map(([action, xp, guard]) => (
                       <tr key={String(action)} className="row-interactive">
                         <td className="py-3.5 px-4 text-[var(--text-primary)]">{action}</td>
-                        <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-[var(--accent-link)]">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap font-mono tabular-nums font-semibold text-[var(--accent-link)]">
                           +<NumberOdometer value={Number(xp)} duration={0.85} stagger={0.08} />
                         </td>
                         <td className="py-3.5 px-4 text-[var(--text-muted)]">{guard}</td>

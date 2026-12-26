@@ -60,35 +60,33 @@ function applyThemeToDom(mode: ThemeMode) {
 }
 
 /**
- * Generates an organic multi-lobe ink-splat CSS polygon() centered at (cx, cy).
- * Uses a fixed vertex count across keyframes so the browser GPU interpolates every
- * billowing lobe smoothly at 60-144fps inside ::view-transition-new(root).
+ * Ink splat as a CSS path(): one billowing blob plus detached droplets.
+ * Every keyframe has the same commands, so the browser can interpolate them.
  */
-function buildOrganicWipePolygon(
-  cx: number,
-  cy: number,
-  baseRadius: number,
-  phase: number,
-  wobble: number,
-): string {
+function buildInkSplat(cx: number, cy: number, radius: number, phase: number, wobble: number, spray: number): string {
   const N = 64;
-  const parts: string[] = [];
-  for (let i = 0; i < N; i++) {
+  const point = (i: number) => {
     const a = (Math.PI * 2 * i) / N;
-    const lobe =
-      1 +
-      wobble * (
-        0.16 * Math.sin(3 * a + phase) +
-        0.12 * Math.cos(5 * a - phase * 1.1) +
-        0.09 * Math.sin(8 * a + phase * 0.7) +
-        0.05 * Math.cos(13 * a + phase * 1.4)
-      );
-    const r = baseRadius * lobe;
-    const px = cx + r * Math.cos(a);
-    const py = cy + r * Math.sin(a);
-    parts.push(`${px.toFixed(1)}px ${py.toFixed(1)}px`);
+    const r = radius * (1 + wobble * (0.14 * Math.sin(3 * a + phase) + 0.1 * Math.cos(5 * a - phase) + 0.07 * Math.sin(9 * a + phase * 0.7)));
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  };
+  const f = (n: number) => n.toFixed(1);
+  const mid = (p: number[], q: number[]) => `${f((p[0] + q[0]) / 2)} ${f((p[1] + q[1]) / 2)}`;
+  let d = `M ${mid(point(N - 1), point(0))}`;
+  for (let i = 0; i < N; i++) {
+    const p = point(i);
+    d += ` Q ${f(p[0])} ${f(p[1])} ${mid(p, point(i + 1))}`;
   }
-  return `polygon(${parts.join(', ')})`;
+  d += ' Z';
+  for (let i = 0; i < 24; i++) {
+    const a = (Math.PI * 2 * i) / 24 + 0.11 * Math.sin(i * 7) + phase * 0.18;
+    const dist = radius * (1.3 + 0.14 * Math.sin(i * 5 + phase));
+    const r = spray * (7 + ((i * 11) % 17));
+    const x = cx + dist * Math.cos(a) - r;
+    const y = cy + dist * Math.sin(a);
+    d += ` M ${f(x)} ${f(y)} a ${f(r)} ${f(r)} 0 1 1 ${f(2 * r)} 0 a ${f(r)} ${f(r)} 0 1 1 ${f(-2 * r)} 0 Z`;
+  }
+  return `path("${d}")`;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -149,27 +147,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       .then(() => {
         root.animate(
           [
-            {
-              clipPath: buildOrganicWipePolygon(x, y, 4, 0.2, 1.0),
-              offset: 0,
-            },
-            {
-              clipPath: buildOrganicWipePolygon(x, y, endRadius * 0.34, 0.75, 1.25),
-              offset: 0.36,
-            },
-            {
-              clipPath: buildOrganicWipePolygon(x, y, endRadius * 0.72, 1.3, 0.9),
-              offset: 0.72,
-            },
-            {
-              clipPath: buildOrganicWipePolygon(x, y, endRadius, 1.85, 0.15),
-              offset: 1,
-            },
+            { clipPath: buildInkSplat(x, y, 1, 0.2, 1, 0), offset: 0 },
+            { clipPath: buildInkSplat(x, y, endRadius * 0.2, 0.7, 1.25, 1), offset: 0.3 },
+            { clipPath: buildInkSplat(x, y, endRadius * 0.55, 1.3, 1, 1.4), offset: 0.65 },
+            { clipPath: buildInkSplat(x, y, endRadius, 1.85, 0.15, 0.5), offset: 1 },
           ],
           {
-            duration: 840,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            fill: 'forwards',
+            duration: 900,
+            easing: 'cubic-bezier(0.4, 0.1, 0.4, 1)',
+            fill: 'both',
             pseudoElement: '::view-transition-new(root)',
           },
         );

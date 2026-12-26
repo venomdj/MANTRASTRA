@@ -595,7 +595,7 @@ export function SegmentedTabs<T extends string>({
 }: {
   options: { value: T; label: string; count?: number }[];
   value: T;
-  onChange: (v: T) => void;
+  onChange: (v: T, origin: { x: number; y: number }) => void;
   ariaLabel: string;
   className?: string;
 }) {
@@ -617,7 +617,10 @@ export function SegmentedTabs<T extends string>({
             aria-selected={active}
             whileTap={reduce ? undefined : { scale: 0.93 }}
             transition={CHAYAN_RUBBER}
-            onClick={() => onChange(opt.value)}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              onChange(opt.value, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+            }}
             className={`relative px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full whitespace-nowrap shrink-0 cursor-pointer min-h-[36px] sm:min-h-[32px] transition-colors ${
               active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
