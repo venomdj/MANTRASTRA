@@ -64,7 +64,7 @@ function applyThemeToDom(mode: ThemeMode) {
  * Every keyframe has the same commands, so the browser can interpolate them.
  */
 function buildInkSplat(cx: number, cy: number, radius: number, phase: number, wobble: number, spray: number): string {
-  const N = 64;
+  const N = 32;
   const point = (i: number) => {
     const a = (Math.PI * 2 * i) / N;
     const r = radius * (1 + wobble * (0.14 * Math.sin(3 * a + phase) + 0.1 * Math.cos(5 * a - phase) + 0.07 * Math.sin(9 * a + phase * 0.7)));
@@ -78,10 +78,10 @@ function buildInkSplat(cx: number, cy: number, radius: number, phase: number, wo
     d += ` Q ${f(p[0])} ${f(p[1])} ${mid(p, point(i + 1))}`;
   }
   d += ' Z';
-  for (let i = 0; i < 24; i++) {
-    const a = (Math.PI * 2 * i) / 24 + 0.11 * Math.sin(i * 7) + phase * 0.18;
-    const dist = radius * (1.3 + 0.14 * Math.sin(i * 5 + phase));
-    const r = spray * (7 + ((i * 11) % 17));
+  for (let i = 0; i < 14; i++) {
+    const a = (Math.PI * 2 * i) / 14 + 0.12 * Math.sin(i * 7) + phase * 0.18;
+    const dist = radius * (1.28 + 0.14 * Math.sin(i * 5 + phase));
+    const r = spray * (8 + ((i * 11) % 16));
     const x = cx + dist * Math.cos(a) - r;
     const y = cy + dist * Math.sin(a);
     d += ` M ${f(x)} ${f(y)} a ${f(r)} ${f(r)} 0 1 1 ${f(2 * r)} 0 a ${f(r)} ${f(r)} 0 1 1 ${f(-2 * r)} 0 Z`;
@@ -153,8 +153,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             { clipPath: buildInkSplat(x, y, endRadius, 1.85, 0.15, 0.5), offset: 1 },
           ],
           {
-            duration: 900,
-            easing: 'cubic-bezier(0.4, 0.1, 0.4, 1)',
+            duration: 780,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'both',
             pseudoElement: '::view-transition-new(root)',
           },

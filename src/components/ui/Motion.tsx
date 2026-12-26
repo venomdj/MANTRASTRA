@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 
 export const CHAYAN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -298,7 +298,7 @@ export function FluidWaveDivider({
           scaleY: reduce ? 1 : scaleY,
           transformOrigin: 'bottom center',
         }}
-        className="w-full h-full"
+        className="w-full h-full will-change-transform"
       >
         <svg
           viewBox="0 0 1440 120"
@@ -349,7 +349,6 @@ export function SectionFlow({
   });
   const enterY = useTransform(smoothEnter, [0, 1], [38 * intensity, 0]);
   const enterOpacity = useTransform(smoothEnter, [0, 0.7, 1], [0.28, 0.88, 1]);
-  const enterScale = useTransform(smoothEnter, [0, 1], [0.985, 1]);
 
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
@@ -359,7 +358,6 @@ export function SectionFlow({
     mass: 0.95,
   });
   const lagY = useTransform(smoothVelocity, [-2600, 0, 2600], [9 * intensity, 0, -9 * intensity]);
-  const skewY = useTransform(smoothVelocity, [-2600, 0, 2600], [0.26 * intensity, 0, -0.26 * intensity]);
   const combinedY = useTransform(() => enterY.get() + lagY.get());
 
   if (reduce) {
@@ -372,11 +370,9 @@ export function SectionFlow({
       style={{
         y: combinedY,
         opacity: enterOpacity,
-        scale: enterScale,
-        skewY,
         transformOrigin: 'center center',
       }}
-      className={className}
+      className={`will-change-transform ${className}`}
     >
       {children}
     </motion.div>
@@ -405,7 +401,6 @@ export function RubberbandScroll({
     mass: 0.9,
   });
   const y = useTransform(smoothVelocity, [-2600, 0, 2600], [9 * intensity, 0, -9 * intensity]);
-  const skewY = useTransform(smoothVelocity, [-2600, 0, 2600], [0.25 * intensity, 0, -0.25 * intensity]);
 
   if (reduce) {
     return <div className={className}>{children}</div>;
@@ -413,8 +408,8 @@ export function RubberbandScroll({
 
   return (
     <motion.div
-      style={{ y, skewY, transformOrigin: 'center center' }}
-      className={className}
+      style={{ y, transformOrigin: 'center center' }}
+      className={`will-change-transform ${className}`}
     >
       {children}
     </motion.div>
@@ -439,44 +434,60 @@ function OdometerDigit({
   inView: boolean;
   replayKey: number;
 }) {
-  const filterId = useId();
-  const slot = useRef<HTMLSpanElement>(null);
   const column = useRef<HTMLSpanElement>(null);
-  const blur = useRef<SVGFEGaussianBlurElement>(null);
+  const ghost = useRef<HTMLSpanElement>(null);
   const lastReplay = useRef(replayKey);
 
   useEffect(() => {
     if (!inView || !column.current) return;
     const replayed = lastReplay.current !== replayKey;
     lastReplay.current = replayKey;
-    const to = `${-(10 + digit) * 1.1}em`;
-    const setBlur = (v: number) => {
-      blur.current?.setAttribute('stdDeviation', `0 ${v.toFixed(2)}`);
-      if (slot.current) slot.current.style.filter = v > 0.05 ? `url("#${filterId}")` : '';
-    };
-    const roll = animate(column.current, { y: replayed ? ['0em', to] : to }, { duration, delay, ease: CHAYAN_EXPO });
-    const smear = animate(0, 1, {
-      duration: duration * 0.7,
-      delay,
-      ease: 'linear',
-      onUpdate: (p) => setBlur(2.6 * Math.sin(Math.PI * p)),
-      onComplete: () => setBlur(0),
-    });
+    const targetEm = -(10 + digit) * 1.1;
+    const to = `${targetEm}em`;
+    const ghostTo = `${(targetEm + 0.16).toFixed(2)}em`;
+    const roll = animate(
+      column.current,
+      {
+        y: replayed ? ['0em', to] : to,
+        scaleY: [1, 1.08, 1],
+      },
+      {
+        y: { duration, delay, ease: CHAYAN_EXPO },
+        scaleY: { duration: duration * 0.72, delay, times: [0, 0.38, 1], ease: 'easeOut' },
+      },
+    );
+    const trail = ghost.current
+      ? animate(
+          ghost.current,
+          {
+            y: replayed ? ['0.16em', ghostTo] : ghostTo,
+            opacity: [0, 0.28, 0],
+          },
+          {
+            y: { duration, delay, ease: CHAYAN_EXPO },
+            opacity: { duration: duration * 0.72, delay, times: [0, 0.35, 1], ease: 'easeOut' },
+          },
+        )
+      : null;
     return () => {
       roll.stop();
-      smear.stop();
-      setBlur(0);
+      trail?.stop();
     };
-  }, [inView, digit, replayKey, delay, duration, filterId]);
+  }, [inView, digit, replayKey, delay, duration]);
 
   return (
-    <span ref={slot} aria-hidden="true" className="inline-block h-[1.1em] leading-[1.1em] overflow-clip tabular-nums">
-      <svg className="absolute w-0 h-0" focusable="false">
-        <filter id={filterId} x="0" y="-20%" width="100%" height="140%">
-          <feGaussianBlur ref={blur} stdDeviation="0 0" />
-        </filter>
-      </svg>
-      <span ref={column} className="flex flex-col">
+    <span aria-hidden="true" className="relative inline-block h-[1.1em] leading-[1.1em] overflow-clip tabular-nums">
+      <span
+        ref={ghost}
+        className="pointer-events-none absolute inset-x-0 top-0 flex flex-col opacity-0 will-change-transform"
+      >
+        {ODOMETER_DIGITS.map((d, idx) => (
+          <span key={idx} className="block h-[1.1em] leading-[1.1em] text-center">
+            {d}
+          </span>
+        ))}
+      </span>
+      <span ref={column} className="relative flex flex-col will-change-transform">
         {ODOMETER_DIGITS.map((d, idx) => (
           <span key={idx} className="block h-[1.1em] leading-[1.1em] text-center">
             {d}
