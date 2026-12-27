@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 
-const MAX_RIPPLES = 10;
-const RIPPLE_LIFE = 1.65; // seconds before ripple fully settles
+const MAX_RIPPLES = 8;
+const RIPPLE_LIFE = 2.1; // seconds for calm concentric rings to expand and settle
 
 const VERT_SRC = `
 attribute vec2 aPos;
@@ -24,7 +24,7 @@ varying vec2 vUv;
 
 void main() {
   vec2 offset = vec2(0.0);
-  float crest = 0.0;
+  float light = 0.0;
 
   for (int i = 0; i < ${MAX_RIPPLES}; i++) {
     vec4 rp = uRipples[i];
@@ -33,17 +33,27 @@ void main() {
     vec2 diff = (vUv - rp.xy) * vec2(uBoxAspect, 1.0);
     float d = length(diff);
     float age = rp.z;
-    float fade = max(0.0, 1.0 - age / ${RIPPLE_LIFE.toFixed(2)});
+    float progress = age / ${RIPPLE_LIFE.toFixed(2)};
+    float fade = (1.0 - progress) * (1.0 - progress);
 
-    // Soft expanding liquid ring + subtle direct fluid push under the pointer
-    float radius = 0.02 + age * 0.22;
-    float ring = exp(-pow((d - radius) * 11.0, 2.0)) * fade * fade;
-    float bulge = exp(-d * d * 32.0) * exp(-age * 3.0);
-    float mag = (ring * 0.018 + bulge * 0.014) * rp.w;
+    // Calm water-drop concentric rings (zero pinch/vortex distortion)
+    float radius = 0.015 + age * 0.24;
+    float band = abs(d - radius);
+    float env = exp(-band * band * 150.0) * fade;
+    // Two soft concentric wave crests moving outward together
+    float wave = sin((d - radius) * 58.0);
+    float mag = wave * env * 0.0052 * rp.w;
 
-    vec2 dir = d > 0.0008 ? diff / d : vec2(0.0);
+    vec2 dir = d > 0.001 ? diff / d : vec2(0.0);
     offset += dir * mag;
-    crest += ring * rp.w;
+    // Subtle sunlit crest highlight + faint trough shade so rings read clearly like water
+    light += wave * env * 0.105 * rp.w;
+  }
+
+  // Clamp combined offset so overlapping drops never fold or swirl the photo
+  float oLen = length(offset);
+  if (oLen > 0.0085) {
+    offset = (offset / oLen) * 0.0085;
   }
 
   vec2 uv = vUv;
@@ -57,8 +67,7 @@ void main() {
 
   vec2 warped = clamp(uv - vec2(offset.x / uBoxAspect, offset.y), 0.001, 0.999);
   vec4 col = texture2D(uTex, warped);
-  // Subtle optical sheen on the liquid crest (zero dots, zero grid)
-  col.rgb += crest * 0.045;
+  col.rgb = clamp(col.rgb + light, 0.0, 1.0);
   gl_FragColor = col;
 }
 `;

@@ -643,7 +643,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`neu-inset-sm ${isGrid ? 'items-center' : 'inline-flex flex-wrap items-center'} gap-1 p-1.5 rounded-full bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] ${className}`}
+      className={`neu-inset-sm max-w-full ${isGrid ? 'items-center rounded-full' : 'inline-flex flex-wrap items-center rounded-[20px] sm:rounded-full'} gap-1 p-1.5 bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;

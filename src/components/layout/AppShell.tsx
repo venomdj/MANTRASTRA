@@ -85,7 +85,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { session, currentUser, currentCompany, unreadCount, logout } = useApp();
+  const { session, currentUser, unreadCount, logout } = useApp();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
@@ -105,15 +105,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
     )?.label || ROLE_LABELS[role];
 
-  const subtitle =
-    role === 'company'
-      ? currentCompany?.name || 'Company'
-      : role === 'admin'
-        ? 'MMMUT T&P Cell'
-        : currentUser?.roll_no || 'MMMUT Student';
-
   const renderNavLinks = (isCollapsed: boolean, scope: string, onSelect?: () => void) => (
-    <nav aria-label={`${role} navigation`} className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+    <nav data-sidebar-nav aria-label={`${role} navigation`} className="flex-1 overflow-y-auto px-0 py-3 space-y-0.5">
       {navItems.map((item) => {
         const Icon = item.icon;
         const active = item.end
@@ -124,20 +117,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             key={item.to}
             to={item.to}
             end={item.end}
+            data-active={active}
             onClick={onSelect}
             title={isCollapsed ? item.label : undefined}
-            className={`group relative flex items-center gap-3 px-3 py-2 rounded-[10px] text-sm font-medium transition-colors min-h-10 whitespace-nowrap ${
+            className={`sidebar-nav-item group relative flex items-center gap-3.5 py-2.5 rounded-none text-sm font-medium min-h-11 whitespace-nowrap w-full ${
               active
                 ? 'text-[var(--sidebar-active-ink)]'
-                : 'text-[var(--sidebar-muted)] hover:text-[var(--sidebar-ink)] hover:bg-[var(--sidebar-active)]/55'
-            } ${isCollapsed ? 'justify-center px-2' : ''}`}
+                : 'text-[var(--sidebar-muted)]'
+            } ${isCollapsed ? 'justify-center px-0' : 'px-5'}`}
           >
             {active ? (
               <motion.span
                 layoutId={`sidebar-active-${scope}-${role}`}
                 transition={CHAYAN_SPRING}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-[10px] bg-[var(--sidebar-active)] border border-[var(--sidebar-active-border)]"
+                className="sidebar-brushed-active absolute inset-0 rounded-none border-x-0"
               />
             ) : null}
             <Icon
@@ -162,67 +156,64 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex bg-[var(--bg)] text-[var(--ink)]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] text-[var(--sidebar-ink)] sticky top-0 h-screen transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] no-print ${
+        className={`sidebar-brushed-steel hidden lg:flex flex-col shrink-0 border-r border-[var(--sidebar-border)] text-[var(--sidebar-ink)] sticky top-0 h-screen transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] no-print ${
           collapsed ? 'w-[72px]' : 'w-[256px]'
         }`}
       >
-        <div className="h-16 px-4 border-b border-[var(--sidebar-border)] flex items-center justify-between gap-2">
+        <div className="h-16 border-b border-[var(--sidebar-border)] flex items-stretch justify-between">
           {!collapsed ? (
-            <Link to="/" className="min-w-0 transition-opacity hover:opacity-85">
-              <ChayanWordmark inverted />
-              <span className="block text-[11px] text-[var(--sidebar-muted)] truncate mt-1 pl-[34px]">
-                {ROLE_LABELS[role]}
-              </span>
-            </Link>
+            <>
+              <Link
+                to="/"
+                className="flex-1 min-w-0 px-4 flex items-center gap-2.5 transition-colors hover:bg-white/10"
+              >
+                <ChayanWordmark inverted compact />
+                <span className="text-[13.5px] font-semibold tracking-[0.01em] text-[var(--sidebar-ink)] truncate">
+                  {ROLE_LABELS[role]}
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar"
+                className="sidebar-toggle-cell w-13 shrink-0 flex items-center justify-center text-[var(--sidebar-muted)] cursor-pointer"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            </>
           ) : (
             <Link
               to="/"
               aria-label="CHAYAN home"
-              className="mx-auto inline-flex items-center justify-center transition-opacity hover:opacity-85"
+              title={ROLE_LABELS[role]}
+              className="w-full flex items-center justify-center transition-colors hover:bg-white/10"
             >
               <ChayanWordmark inverted compact />
             </Link>
           )}
-          {!collapsed ? (
-            <button
-              type="button"
-              onClick={() => setCollapsed(true)}
-              aria-label="Collapse sidebar"
-              className="p-1.5 rounded-[8px] text-[var(--sidebar-muted)] hover:text-[var(--sidebar-ink)] hover:bg-[var(--sidebar-active)] cursor-pointer transition-colors"
-            >
-              <PanelLeftClose className="w-4 h-4" />
-            </button>
-          ) : null}
         </div>
 
         {renderNavLinks(collapsed, 'desktop')}
 
-        <div className="p-3 border-t border-[var(--sidebar-border)] space-y-2">
+        <div className="py-2 border-t border-[var(--sidebar-border)] space-y-1">
           {collapsed ? (
             <button
               type="button"
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
-              className="w-full flex items-center justify-center py-2.5 rounded-[10px] text-[var(--sidebar-muted)] hover:text-[var(--sidebar-ink)] hover:bg-[var(--sidebar-active)] cursor-pointer transition-colors"
+              title="Expand sidebar"
+              className="sidebar-nav-item w-full flex items-center justify-center py-2.5 min-h-11 text-[var(--sidebar-muted)] cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
-          ) : (
-            <div className="px-3 py-2.5 rounded-[10px] bg-[var(--sidebar-active)]/65 border border-[var(--sidebar-border)]">
-              <p className="text-xs font-medium text-[var(--sidebar-ink)] truncate">
-                {currentUser?.name || 'Demo user'}
-              </p>
-              <p className="text-[11px] font-mono text-[var(--sidebar-muted)] truncate mt-0.5">
-                {subtitle}
-              </p>
-            </div>
-          )}
+          ) : null}
           <button
             type="button"
             onClick={handleSignOut}
             title="Sign out"
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm text-[var(--sidebar-muted)] hover:text-[var(--sidebar-ink)] hover:bg-[var(--sidebar-active)] cursor-pointer min-h-[40px] transition-colors ${
-              collapsed ? 'justify-center px-2' : ''
+            className={`sidebar-signout-red w-full flex items-center gap-3.5 py-3 text-sm font-semibold cursor-pointer min-h-[44px] transition-colors ${
+              collapsed ? 'justify-center px-2' : 'px-5'
             }`}
           >
             <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -251,38 +242,34 @@ export function AppShell({ children }: { children: ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ duration: 0.24, ease: CHAYAN_EASE }}
-              className="w-[280px] max-w-[84vw] h-full flex flex-col bg-[var(--sidebar-bg)] text-[var(--sidebar-ink)] border-r border-[var(--sidebar-border)] shadow-2xl"
+              className="sidebar-brushed-steel w-[280px] max-w-[84vw] h-full flex flex-col text-[var(--sidebar-ink)] border-r border-[var(--sidebar-border)] shadow-2xl"
             >
-              <div className="h-16 px-4 border-b border-[var(--sidebar-border)] flex items-center justify-between">
-                <div>
-                  <ChayanWordmark inverted />
-                  <p className="text-[11px] text-[var(--sidebar-muted)] mt-1 pl-[34px]">
+              <div className="h-16 border-b border-[var(--sidebar-border)] flex items-stretch justify-between">
+                <Link
+                  to="/"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex-1 min-w-0 px-4 flex items-center gap-2.5 transition-colors hover:bg-white/10"
+                >
+                  <ChayanWordmark inverted compact />
+                  <span className="text-[13.5px] font-semibold tracking-[0.01em] text-[var(--sidebar-ink)] truncate">
                     {ROLE_LABELS[role]}
-                  </p>
-                </div>
+                  </span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close menu"
-                  className="p-2 rounded-[8px] text-[var(--sidebar-muted)] hover:text-[var(--sidebar-ink)] cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
+                  className="sidebar-toggle-cell w-14 shrink-0 flex items-center justify-center text-[var(--sidebar-muted)] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               {renderNavLinks(false, 'mobile', () => setDrawerOpen(false))}
-              <div className="p-3 border-t border-[var(--sidebar-border)] space-y-2">
-                <div className="px-3 py-2 rounded-[10px] bg-[var(--sidebar-active)]/55">
-                  <p className="text-xs font-medium text-[var(--sidebar-ink)] truncate">
-                    {currentUser?.name}
-                  </p>
-                  <p className="text-[11px] font-mono text-[var(--sidebar-muted)] truncate">
-                    {subtitle}
-                  </p>
-                </div>
+              <div className="py-2 border-t border-[var(--sidebar-border)]">
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm text-[var(--sidebar-muted)] hover:text-[var(--sidebar-ink)] hover:bg-[var(--sidebar-active)] min-h-[44px] cursor-pointer"
+                  className="sidebar-signout-red w-full flex items-center gap-3.5 px-5 py-3 text-sm font-semibold min-h-[44px] cursor-pointer transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign out</span>
@@ -316,18 +303,23 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to={`/${role}/notifications`}
-              aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
-              className="btn-tactile relative inline-flex items-center justify-center min-h-9 min-w-9 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)]"
-            >
-              <Bell className="w-4 h-4" aria-hidden="true" />
+            <div className="relative inline-flex">
+              <Link
+                to={`/${role}/notifications`}
+                aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+                className="btn-tactile inline-flex items-center justify-center min-h-9 min-w-9 rounded-full border border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)] hover:border-[var(--accent-link)]"
+              >
+                <Bell className="w-4 h-4" aria-hidden="true" />
+              </Link>
               {unreadCount > 0 ? (
-                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] text-[10px] font-mono font-semibold flex items-center justify-center tabular-nums">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-1.5 -right-1.5 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--bg-surface)] text-[10px] font-mono font-bold leading-none flex items-center justify-center tabular-nums"
+                >
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               ) : null}
-            </Link>
+            </div>
             <ThemeToggleButton compact />
             <Link
               to={`/${role}/settings`}
@@ -343,7 +335,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 lg:pb-12 min-w-0">
+        <main className="flex-1 w-full px-3 sm:px-5 lg:px-6 py-6 sm:py-8 pb-24 lg:pb-12 min-w-0">
           <PageTransition routeKey={location.pathname}>{children}</PageTransition>
         </main>
       </div>
