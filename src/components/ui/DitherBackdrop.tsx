@@ -1,20 +1,79 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 
-const RADIUS = 104;
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const MAX_RIPPLES = 10;
+const RIPPLE_LIFE = 1.65; // seconds before ripple fully settles
+
+const VERT_SRC = `
+attribute vec2 aPos;
+varying vec2 vUv;
+void main() {
+  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}
+`;
+
+const FRAG_SRC = `
+precision mediump float;
+uniform sampler2D uTex;
+uniform float uImgAspect;
+uniform float uBoxAspect;
+uniform float uObjPosY;
+uniform vec4 uRipples[${MAX_RIPPLES}]; // xy = uv, z = age (sec), w = strength
+varying vec2 vUv;
+
+void main() {
+  vec2 offset = vec2(0.0);
+  float crest = 0.0;
+
+  for (int i = 0; i < ${MAX_RIPPLES}; i++) {
+    vec4 rp = uRipples[i];
+    if (rp.w <= 0.001 || rp.z >= ${RIPPLE_LIFE.toFixed(2)}) continue;
+
+    vec2 diff = (vUv - rp.xy) * vec2(uBoxAspect, 1.0);
+    float d = length(diff);
+    float age = rp.z;
+    float fade = max(0.0, 1.0 - age / ${RIPPLE_LIFE.toFixed(2)});
+
+    // Soft expanding liquid ring + subtle direct fluid push under the pointer
+    float radius = 0.02 + age * 0.22;
+    float ring = exp(-pow((d - radius) * 11.0, 2.0)) * fade * fade;
+    float bulge = exp(-d * d * 32.0) * exp(-age * 3.0);
+    float mag = (ring * 0.018 + bulge * 0.014) * rp.w;
+
+    vec2 dir = d > 0.0008 ? diff / d : vec2(0.0);
+    offset += dir * mag;
+    crest += ring * rp.w;
+  }
+
+  vec2 uv = vUv;
+  if (uImgAspect > uBoxAspect) {
+    float s = uBoxAspect / uImgAspect;
+    uv.x = (uv.x - 0.5) * s + 0.5;
+  } else {
+    float s = uImgAspect / uBoxAspect;
+    uv.y = (uv.y - uObjPosY) * s + uObjPosY;
+  }
+
+  vec2 warped = clamp(uv - vec2(offset.x / uBoxAspect, offset.y), 0.001, 0.999);
+  vec4 col = texture2D(uTex, warped);
+  // Subtle optical sheen on the liquid crest (zero dots, zero grid)
+  col.rgb += crest * 0.045;
+  gl_FragColor = col;
+}
+`;
 
 interface DitherBackdropProps {
   src: string;
-  objectPositionY?: number; // 0 = top, 0.5 = center, 1 = bottom
+  objectPositionY?: number;
   className?: string;
 }
 
 /**
- * Full-section ordered Bayer-halftone canvas backdrop for the hero image.
- * Pre-renders the static halftone once to an offscreen canvas (`baseCanvas`)
- * and only simulates/redraws cells inside the pointer scatter radius so it
- * stays locked at 60fps with 0% idle CPU.
+ * Smooth, dot-free WebGL fluid-ripple warp over the hero background photograph.
+ * Samples the continuous full-res image on one GPU quad (zero square grid,
+ * zero clearRect holes) and sleeps at 0% idle CPU once ripples settle.
+ * Falls back cleanly to the plain <img> if WebGL is unavailable or reduced motion is on.
  */
 export function DitherBackdrop({
   src,
@@ -29,244 +88,190 @@ export function DitherBackdrop({
   useEffect(() => {
     const host = hostRef.current;
     const cv = canvasRef.current;
-    const ctx = cv?.getContext('2d');
-    if (reduce || !host || !cv || !ctx) return;
+    if (reduce || !host || !cv) return;
 
-    const base = document.createElement('canvas');
-    const bctx = base.getContext('2d');
-    if (!bctx) return;
+    const gl = cv.getContext('webgl', {
+      alpha: false,
+      antialias: true,
+      premultipliedAlpha: false,
+      preserveDrawingBuffer: false,
+    });
+    if (!gl) return;
 
-    const img = new Image();
-    img.decoding = 'async';
+    const compile = (type: number, source: string) => {
+      const sh = gl.createShader(type);
+      if (!sh) return null;
+      gl.shaderSource(sh, source);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    };
+
+    const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+    if (!vs || !fs) return;
+
+    const prog = gl.createProgram();
+    if (!prog) return;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uTex = gl.getUniformLocation(prog, 'uTex');
+    const uImgAspect = gl.getUniformLocation(prog, 'uImgAspect');
+    const uBoxAspect = gl.getUniformLocation(prog, 'uBoxAspect');
+    const uObjPosY = gl.getUniformLocation(prog, 'uObjPosY');
+    const uRipples = gl.getUniformLocation(prog, 'uRipples');
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+
+    gl.uniform1i(uTex, 0);
+    gl.uniform1f(uObjPosY, objectPositionY);
 
     let dead = false;
+    let loaded = false;
     let raf = 0;
-    let last = 0;
-    let hitUntil = 0;
-    let px = -9999;
-    let py = -9999;
+    let boxW = 1;
+    let boxH = 1;
+    let lastSpawnX = -1;
+    let lastSpawnY = -1;
+    let lastSpawnTime = 0;
+    let cursorIdx = 0;
 
-    let W = 0;
-    let H = 0;
-    let step = 6;
-    let cols = 0;
-    let rows = 0;
-    let dpr = 1;
+    // Store [uvX, uvY, bornMs, strength]
+    const ripples = Array.from({ length: MAX_RIPPLES }, () => [0, 0, -99999, 0]);
+    const packed = new Float32Array(MAX_RIPPLES * 4);
 
-    // Flat typed arrays for zero-GC 60fps particle updates
-    let dx = new Float32Array(0);
-    let dy = new Float32Array(0);
-    let vx = new Float32Array(0);
-    let vy = new Float32Array(0);
-    let baseSize = new Float32Array(0);
-    let colors: string[] = [];
-    let activeFlag = new Uint8Array(0);
-    let activeList: number[] = [];
+    const renderFrame = (now: number) => {
+      raf = 0;
+      if (!loaded || dead) return;
 
-    const build = () => {
-      if (!img.naturalWidth || !img.naturalHeight) return;
-      const rect = host.getBoundingClientRect();
-      W = Math.ceil(rect.width);
-      H = Math.ceil(rect.height);
-      if (!W || !H) return;
-
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      step = Math.max(5, Math.min(7, Math.round(W / 215)));
-      cols = Math.ceil(W / step);
-      rows = Math.ceil(H / step);
-      const count = cols * rows;
-
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-      cv.style.width = `${W}px`;
-      cv.style.height = `${H}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      base.width = Math.round(W * dpr);
-      base.height = Math.round(H * dpr);
-      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      bctx.clearRect(0, 0, W, H);
-
-      // Draw the smooth, full-resolution photo to `base` (zero resting dot grid)
-      const imgAspect = img.naturalWidth / img.naturalHeight;
-      const boxAspect = W / H;
-      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
-      if (imgAspect > boxAspect) {
-        sw = img.naturalHeight * boxAspect;
-        sx = (img.naturalWidth - sw) * 0.5;
-      } else {
-        sh = img.naturalWidth / boxAspect;
-        sy = (img.naturalHeight - sh) * objectPositionY;
-      }
-      bctx.imageSmoothingEnabled = true;
-      bctx.imageSmoothingQuality = 'high';
-      bctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
-
-      // Sample source colors offscreen so only scattered fragments use real photo pixels
-      const sample = document.createElement('canvas');
-      sample.width = cols;
-      sample.height = rows;
-      const sctx = sample.getContext('2d', { willReadFrequently: true });
-      if (!sctx) return;
-      sctx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
-      const pixels = sctx.getImageData(0, 0, cols, rows).data;
-
-      dx = new Float32Array(count);
-      dy = new Float32Array(count);
-      vx = new Float32Array(count);
-      vy = new Float32Array(count);
-      baseSize = new Float32Array(count);
-      activeFlag = new Uint8Array(count);
-      activeList = [];
-      colors = new Array(count);
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          const p = idx * 4;
-          const red = pixels[p];
-          const grn = pixels[p + 1];
-          const blu = pixels[p + 2];
-          const bayer = BAYER[(r % 4) * 4 + (c % 4)] / 15;
-          baseSize[idx] = step * (0.76 + bayer * 0.24);
-          colors[idx] = `rgb(${red},${grn},${blu})`;
+      let active = 0;
+      for (let i = 0; i < MAX_RIPPLES; i++) {
+        const age = (now - ripples[i][2]) / 1000;
+        const strength = ripples[i][3];
+        if (strength > 0.001 && age >= 0 && age < RIPPLE_LIFE) {
+          packed[i * 4] = ripples[i][0];
+          packed[i * 4 + 1] = ripples[i][1];
+          packed[i * 4 + 2] = age;
+          packed[i * 4 + 3] = strength;
+          active++;
+        } else {
+          packed[i * 4] = 0;
+          packed[i * 4 + 1] = 0;
+          packed[i * 4 + 2] = 99;
+          packed[i * 4 + 3] = 0;
         }
       }
 
-      ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(base, 0, 0, W, H);
-      cv.dataset.ditherBg = 'true';
-      cv.dataset.cols = String(cols);
-      cv.dataset.rows = String(rows);
-      cv.dataset.cells = String(count);
-      cv.dataset.active = '0';
-      cv.dataset.running = 'false';
-      setReady(true);
+      gl.uniform4fv(uRipples, packed);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      cv.dataset.active = String(active);
+      cv.dataset.running = String(active > 0);
+      if (active > 0) wake();
     };
 
     const wake = () => {
-      if (!raf && !dead && cols > 0) raf = requestAnimationFrame(frame);
+      if (!raf && !dead && loaded) raf = requestAnimationFrame(renderFrame);
     };
 
-    const frame = (now: number) => {
-      raf = 0;
-      const steps = Math.max(1, Math.min(3, Math.round((now - (last || now)) / 16.7)));
-      last = now;
-      const hit = now < hitUntil;
-
-      if (hit) {
-        const c0 = Math.max(0, Math.floor((px - RADIUS) / step));
-        const c1 = Math.min(cols - 1, Math.ceil((px + RADIUS) / step));
-        const r0 = Math.max(0, Math.floor((py - RADIUS) / step));
-        const r1 = Math.min(rows - 1, Math.ceil((py + RADIUS) / step));
-        for (let r = r0; r <= r1; r++) {
-          for (let c = c0; c <= c1; c++) {
-            const idx = r * cols + c;
-            const hx = c * step + step * 0.5;
-            const hy = r * step + step * 0.5;
-            const rx = hx + dx[idx] - px;
-            const ry = hy + dy[idx] - py;
-            const dist = Math.hypot(rx, ry);
-            if (dist < RADIUS && dist > 0.01) {
-              const f = (1 - dist / RADIUS) * 3.8;
-              vx[idx] += (rx / dist) * f + (Math.random() - 0.5) * f * 0.9;
-              vy[idx] += (ry / dist) * f + (Math.random() - 0.5) * f * 0.9;
-              if (!activeFlag[idx]) {
-                activeFlag[idx] = 1;
-                activeList.push(idx);
-              }
-            }
-          }
-        }
-      }
-
-      // 1 GPU blit restores all untouched halftone cells instantaneously
-      ctx.globalAlpha = 1;
-      ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(base, 0, 0, W, H);
-
-      // Erase home slots of currently displaced cells
-      for (let i = 0; i < activeList.length; i++) {
-        const idx = activeList[i];
-        const c = idx % cols;
-        const r = (idx - c) / cols;
-        const hx = c * step + step * 0.5;
-        const hy = r * step + step * 0.5;
-        ctx.clearRect(hx - step * 0.54, hy - step * 0.54, step * 1.08, step * 1.08);
-      }
-
-      // Update & paint displaced cells
-      let write = 0;
-      for (let i = 0; i < activeList.length; i++) {
-        const idx = activeList[i];
-        for (let n = 0; n < steps; n++) {
-          vx[idx] = (vx[idx] - dx[idx] * 0.075) * 0.77;
-          vy[idx] = (vy[idx] - dy[idx] * 0.075) * 0.77;
-          dx[idx] += vx[idx];
-          dy[idx] += vy[idx];
-        }
-        const away = Math.abs(dx[idx]) + Math.abs(dy[idx]);
-        if (away + Math.abs(vx[idx]) + Math.abs(vy[idx]) < 0.08 && !hit) {
-          dx[idx] = dy[idx] = vx[idx] = vy[idx] = 0;
-          activeFlag[idx] = 0;
-          continue;
-        }
-        activeList[write++] = idx;
-
-        const c = idx % cols;
-        const r = (idx - c) / cols;
-        const hx = c * step + step * 0.5;
-        const hy = r * step + step * 0.5;
-        const s = baseSize[idx] * (1 - Math.min(0.45, away / 150));
-        ctx.globalAlpha = 1 - Math.min(0.42, away / 160);
-        ctx.fillStyle = colors[idx];
-        ctx.fillRect(hx + dx[idx] - s * 0.5, hy + dy[idx] - s * 0.5, s, s);
-      }
-      activeList.length = write;
-      ctx.globalAlpha = 1;
-
-      const moving = activeList.length > 0 || hit;
-      cv.dataset.active = String(activeList.length);
-      cv.dataset.running = String(moving);
-      if (moving) wake();
-      else last = 0;
+    const resize = () => {
+      const rect = host.getBoundingClientRect();
+      boxW = Math.max(1, Math.ceil(rect.width));
+      boxH = Math.max(1, Math.ceil(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cv.width = Math.round(boxW * dpr);
+      cv.height = Math.round(boxH * dpr);
+      cv.style.width = `${boxW}px`;
+      cv.style.height = `${boxH}px`;
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniform1f(uBoxAspect, boxW / boxH);
+      if (loaded) renderFrame(performance.now());
     };
 
-    const poke = (x: number, y: number) => {
-      const r = host.getBoundingClientRect();
-      const lx = x - r.left;
-      const ly = y - r.top;
-      if (lx < 0 || ly < 0 || lx > r.width || ly > r.height) return;
-      px = lx;
-      py = ly;
-      hitUntil = performance.now() + 90;
+    const spawn = (clientX: number, clientY: number, strength = 1) => {
+      if (!loaded) return;
+      const rect = host.getBoundingClientRect();
+      const lx = clientX - rect.left;
+      const ly = clientY - rect.top;
+      if (lx < 0 || ly < 0 || lx > rect.width || ly > rect.height) return;
+
+      const u = lx / rect.width;
+      const v = ly / rect.height;
+      const now = performance.now();
+      const dist = Math.hypot(u - lastSpawnX, v - lastSpawnY);
+      if (strength <= 1 && dist < 0.015 && now - lastSpawnTime < 36) return;
+
+      ripples[cursorIdx] = [u, v, now, strength];
+      cursorIdx = (cursorIdx + 1) % MAX_RIPPLES;
+      lastSpawnX = u;
+      lastSpawnY = v;
+      lastSpawnTime = now;
       wake();
     };
 
-    const onPointer = (e: PointerEvent) => poke(e.clientX, e.clientY);
-    const onTouch = (e: TouchEvent) => {
-      if (e.touches[0]) poke(e.touches[0].clientX, e.touches[0].clientY);
+    const onPointerMove = (e: PointerEvent) => spawn(e.clientX, e.clientY, 1);
+    const onPointerDown = (e: PointerEvent) => spawn(e.clientX, e.clientY, 1.35);
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches[0]) spawn(e.touches[0].clientX, e.touches[0].clientY, 1.1);
     };
 
-    const ro = new ResizeObserver(build);
+    const img = new Image();
+    img.decoding = 'async';
+    const ro = new ResizeObserver(resize);
+
     img.onload = () => {
       if (dead) return;
-      build();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.uniform1f(uImgAspect, img.naturalWidth / img.naturalHeight);
+      loaded = true;
+      resize();
       ro.observe(host);
+      cv.dataset.fluidBg = 'webgl';
+      setReady(true);
     };
     img.src = src;
 
-    window.addEventListener('pointermove', onPointer, { passive: true });
-    window.addEventListener('pointerdown', onPointer, { passive: true });
-    window.addEventListener('touchmove', onTouch, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
 
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
-      window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('pointerdown', onPointer);
-      window.removeEventListener('touchmove', onTouch);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('touchmove', onTouchMove);
+      gl.deleteTexture(tex);
+      gl.deleteBuffer(buf);
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
     };
   }, [src, objectPositionY, reduce]);
 
