@@ -145,6 +145,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div className="relative z-10 h-[72px] sm:h-[80px] flex items-center justify-between gap-4">
             <Link
               to="/"
+              onClick={() => {
+                setMenuOpen(false);
+                setHoveredNav(null);
+                setActiveSection(null);
+                const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'auto'
+                  : 'smooth';
+                window.scrollTo({ top: 0, behavior });
+              }}
               className="inline-flex items-center shrink-0 transition-opacity hover:opacity-85 pl-0.5"
               aria-label="CHAYAN home"
             >
