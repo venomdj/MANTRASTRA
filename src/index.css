@@ -439,16 +439,16 @@
   font-feature-settings: "tnum" 1, "zero" 1;
 }
 
-/* Tactile neumorphic card surfaces with subtle theme-matched iridescent sheen */
+/* Tactile neumorphic card surfaces with theme-matched Holographic Intense sheen */
 .neu-panel {
   background-color: var(--bg-surface);
   background-image: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--accent-wash) 30%, var(--bg-surface)) 0%,
-    var(--bg-surface) 55%,
-    color-mix(in srgb, var(--accent-soft) 14%, var(--bg-surface)) 100%
+    color-mix(in srgb, var(--accent-wash) 42%, var(--bg-surface)) 0%,
+    var(--bg-surface) 50%,
+    color-mix(in srgb, var(--accent-soft) 20%, var(--bg-surface)) 100%
   );
-  border: 1px solid color-mix(in srgb, var(--accent-soft) 34%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--accent-soft) 48%, transparent);
   box-shadow: var(--surface-shadow);
   transition: transform 280ms var(--ease-rubber), border-color 220ms var(--ease-nav), background-color 260ms var(--ease-out-quint), box-shadow 260ms var(--ease-out-quint), color 220ms var(--ease-nav);
 }
@@ -457,11 +457,11 @@
   background-color: var(--bg-surface);
   background-image: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--accent-wash) 26%, var(--bg-surface)) 0%,
-    var(--bg-surface) 56%,
-    color-mix(in srgb, var(--accent-soft) 12%, var(--bg-surface)) 100%
+    color-mix(in srgb, var(--accent-wash) 36%, var(--bg-surface)) 0%,
+    var(--bg-surface) 52%,
+    color-mix(in srgb, var(--accent-soft) 16%, var(--bg-surface)) 100%
   );
-  border: 1px solid color-mix(in srgb, var(--accent-soft) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-soft) 42%, transparent);
   box-shadow: var(--surface-shadow-sm);
   transition: transform 260ms var(--ease-rubber), border-color 200ms var(--ease-nav), background-color 240ms var(--ease-out-quint), box-shadow 220ms var(--ease-out-quint), color 200ms var(--ease-nav);
 }
@@ -488,26 +488,26 @@
   box-shadow: var(--neu-pressed-sm);
 }
 
-/* Floating thick sculpted navbar with theme-matched iridescent liquid chrome */
+/* Floating thick sculpted navbar with theme-matched Holographic Intense chrome (Style 05) */
 .floating-nav {
   position: relative;
   overflow: hidden;
   background-image: linear-gradient(
     112deg,
     var(--bg-surface) 0%,
-    color-mix(in srgb, var(--accent-wash) 55%, var(--bg-surface) 45%) 30%,
-    color-mix(in srgb, var(--accent-soft) 24%, var(--bg-surface) 76%) 62%,
-    color-mix(in srgb, var(--bg-selected) 55%, var(--bg-surface) 45%) 85%,
+    color-mix(in srgb, var(--accent-wash) 60%, var(--bg-surface) 40%) 28%,
+    color-mix(in srgb, var(--accent-soft) 28%, var(--bg-surface) 72%) 58%,
+    color-mix(in srgb, var(--bg-selected) 60%, var(--bg-surface) 40%) 84%,
     var(--bg-surface) 100%
   );
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  border: 1.5px solid color-mix(in srgb, var(--accent-soft) 50%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+  border: 1.5px solid color-mix(in srgb, var(--accent-soft) 62%, transparent);
   box-shadow:
-    inset 0 1.5px 0 color-mix(in srgb, var(--text-primary) 16%, rgba(255, 255, 255, 0.85)),
+    inset 0 1.5px 0 color-mix(in srgb, var(--text-primary) 22%, rgba(255, 255, 255, 0.85)),
     inset 0 -3px 7px rgba(11, 42, 61, 0.14),
     0 3px 0 rgba(11, 42, 61, 0.13),
-    0 12px 28px -8px color-mix(in srgb, var(--accent-soft) 34%, transparent);
+    0 14px 34px -8px color-mix(in srgb, var(--accent-soft) 38%, transparent);
   contain: layout style;
   transition:
     border-color 420ms var(--ease-out-quint),
@@ -520,17 +520,17 @@
   background-image: linear-gradient(
     112deg,
     var(--bg-surface) 0%,
-    color-mix(in srgb, var(--accent-wash) 55%, var(--bg-surface) 45%) 30%,
-    color-mix(in srgb, var(--accent-soft) 22%, var(--bg-surface) 78%) 62%,
-    color-mix(in srgb, var(--bg-selected) 55%, var(--bg-surface) 45%) 85%,
+    color-mix(in srgb, var(--accent-wash) 60%, var(--bg-surface) 40%) 28%,
+    color-mix(in srgb, var(--accent-soft) 28%, var(--bg-surface) 72%) 58%,
+    color-mix(in srgb, var(--bg-selected) 60%, var(--bg-surface) 40%) 84%,
     var(--bg-surface) 100%
   );
-  border: 1.5px solid color-mix(in srgb, var(--accent-soft) 48%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--accent-soft) 62%, transparent);
   box-shadow:
-    inset 0 1.5px 0 color-mix(in srgb, var(--text-primary) 20%, transparent),
+    inset 0 1.5px 0 color-mix(in srgb, var(--text-primary) 22%, transparent),
     inset 0 -3px 8px rgba(0, 0, 0, 0.72),
     0 3px 0 rgba(8, 7, 6, 0.92),
-    0 14px 32px -8px color-mix(in srgb, var(--accent-soft) 28%, rgba(0, 0, 0, 0.84));
+    0 14px 34px -8px color-mix(in srgb, var(--accent-soft) 38%, rgba(0, 0, 0, 0.84));
 }
 
 /* Slow drifting theme-matched liquid chromatic layer inside navbar only */
