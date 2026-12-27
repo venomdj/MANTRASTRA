@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bell, LogOut } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
+import { SplitFormShell } from '../../components/ui/SplitFormShell';
 import {
   Button,
   EmptyState,
@@ -84,36 +85,39 @@ export function StudentExperiencesPage() {
       </div>
 
       {tab === 'submit' ? (
-        <form
-          onSubmit={handleSubmit}
-          className="max-w-2xl p-6 neu-panel-sm rounded-[14px] space-y-4"
-          noValidate
+        <SplitFormShell
+          variant="portal"
+          eyebrow="Peer Prep Bank"
+          welcomeTitle="SHARE NOTES"
+          welcomeSubtitle="+40 XP ON APPROVAL"
+          welcomeDescription="Help future MMMUT batches prepare with real round breakdowns and topics. Submissions go to Admin moderation before publishing."
+          formTitle="Submit interview experience"
+          formSubtitle="New submissions start in Pending review. Log into the Admin portal afterwards to approve it and trigger the one-time 40 XP award."
         >
-          <p className="text-sm text-[var(--ink-muted)]">
-            New submissions start in <strong>Pending review</strong>. Log into the Admin portal afterwards to approve it and watch the one-time 40 XP award trigger.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Select label="Company" value={companyId} onChange={(e) => setCompanyId(e.target.value)} required>
-              {state.companies.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <Select soft label="Company" value={companyId} onChange={(e) => setCompanyId(e.target.value)} required>
+                {state.companies.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </Select>
+              <Input soft label="Role (optional)" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} placeholder="e.g. Graduate Software Engineer" />
+            </div>
+            <Textarea soft label="Interview rounds" value={rounds} onChange={(e) => setRounds(e.target.value)} required placeholder="Describe round sequence, format, and duration." />
+            <Textarea soft label="Topics / questions discussed" value={topics} onChange={(e) => setTopics(e.target.value)} required placeholder="Key technical, core engineering, or SQL topics asked." />
+            <Select soft label="Difficulty rating" value={difficulty} onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}>
+              <option value="Easy">Easy</option>
+              <option value="Moderate">Moderate</option>
+              <option value="Hard">Hard</option>
             </Select>
-            <Input label="Role (optional)" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} placeholder="e.g. Graduate Software Engineer" />
-          </div>
-          <Textarea label="Interview rounds" value={rounds} onChange={(e) => setRounds(e.target.value)} required placeholder="Describe round sequence, format, and duration." />
-          <Textarea label="Topics / questions discussed" value={topics} onChange={(e) => setTopics(e.target.value)} required placeholder="Key technical, core engineering, or SQL topics asked." />
-          <Select label="Difficulty rating" value={difficulty} onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}>
-            <option value="Easy">Easy</option>
-            <option value="Moderate">Moderate</option>
-            <option value="Hard">Hard</option>
-          </Select>
-          <Textarea label="Advice for future candidates" value={advice} onChange={(e) => setAdvice(e.target.value)} placeholder="What should juniors focus on first?" />
-          {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
-          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
-            <Button variant="secondary" onClick={() => setTab('browse')}>Cancel</Button>
-            <Button type="submit">Submit for moderation</Button>
-          </div>
-        </form>
+            <Textarea soft label="Advice for future candidates" value={advice} onChange={(e) => setAdvice(e.target.value)} placeholder="What should juniors focus on first?" />
+            {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+            <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border)]">
+              <Button variant="secondary" onClick={() => setTab('browse')}>Cancel</Button>
+              <Button type="submit">Submit for moderation</Button>
+            </div>
+          </form>
+        </SplitFormShell>
       ) : tab === 'mine' ? (
         mine.length === 0 ? (
           <EmptyState

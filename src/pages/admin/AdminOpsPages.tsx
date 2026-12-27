@@ -592,21 +592,24 @@ export function AdminNotificationsPage() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <form onSubmit={handleSend} className="lg:col-span-5 p-5 neu-panel-sm rounded-[12px] space-y-4">
-          <h2 className="text-base font-semibold text-[var(--ink)]">Send demo notice</h2>
-          <Select label="Audience" value={audience} onChange={(e) => setAudience(e.target.value as typeof audience)}>
+        <form onSubmit={handleSend} className="lg:col-span-5 split-form-shell p-6 sm:p-7 space-y-5">
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold text-[var(--ink)]">Send demo notice</h2>
+            <p className="text-xs text-[var(--ink-muted)]">Target students, companies, or a single branch.</p>
+          </div>
+          <Select soft label="Audience" value={audience} onChange={(e) => setAudience(e.target.value as typeof audience)}>
             <option value="all_students">All demo students</option>
             <option value="all_companies">All demo companies</option>
             <option value="specific_branch">Specific student branch</option>
           </Select>
           {audience === 'specific_branch' ? (
-            <Select label="Branch" value={branch} onChange={(e) => setBranch(e.target.value as Branch)}>
+            <Select soft label="Branch" value={branch} onChange={(e) => setBranch(e.target.value as Branch)}>
               {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
             </Select>
           ) : null}
-          <Input label="Notice title" value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="e.g. Pre-placement talk schedule" />
-          <Textarea label="Message" value={message} onChange={(e) => setMessage(e.target.value)} required />
-          <Button type="submit" className="w-full">Broadcast in-app notice</Button>
+          <Input soft label="Notice title" value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="e.g. Pre-placement talk schedule" />
+          <Textarea soft label="Message" value={message} onChange={(e) => setMessage(e.target.value)} required />
+          <Button type="submit" size="lg" className="w-full min-h-12">Broadcast in-app notice</Button>
         </form>
 
         <section className="lg:col-span-7 space-y-3">

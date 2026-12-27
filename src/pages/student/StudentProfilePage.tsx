@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { AlertCircle, FileText, Trash2, Upload } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
+import { SplitFormShell } from '../../components/ui/SplitFormShell';
 import {
   Button,
   Input,
@@ -104,21 +105,50 @@ export function StudentProfilePage() {
         description="Branch, year, CGPA and active backlogs directly drive eligibility checks across every placement drive."
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <form
-          onSubmit={handleSubmit}
-          className="lg:col-span-8 p-6 neu-panel-sm rounded-[14px] space-y-6"
-          noValidate
-        >
+      <SplitFormShell
+        variant="portal"
+        eyebrow="Eligibility Profile"
+        welcomeTitle={`${completeness}%`}
+        welcomeSubtitle="PROFILE COMPLETENESS"
+        welcomeDescription={
+          missing.length > 0
+            ? 'Fill the remaining required fields below to unlock accurate eligibility checks across every drive.'
+            : 'All 7 required placement profile fields are complete and powering live drive eligibility.'
+        }
+        welcomeAside={
+          <div className="space-y-3">
+            <ProgressBar
+              value={completeness}
+              label="Profile completeness"
+              tone={completeness === 100 ? 'success' : 'accent'}
+            />
+            {missing.length > 0 ? (
+              <ul className="space-y-1 text-xs text-white/90 list-disc list-inside pt-1">
+                {missing.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="text-xs text-white/85 pt-1 leading-relaxed">
+              {profileXpAwarded
+                ? `+${XP_RULES.profileCompleted} XP already awarded for completing your profile. Repeated saves will not duplicate XP.`
+                : `Complete all 7 required fields and save once to earn +${XP_RULES.profileCompleted} XP.`}
+            </p>
+          </div>
+        }
+        formTitle="Academic details"
+        formSubtitle="Keep your roll number, branch, year, CGPA, backlogs, and resume current."
+      >
+        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           <div className="space-y-4">
-            <h2 className="text-base font-semibold text-[var(--ink)]">Academic details</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input label="Full name" value={name} onChange={(e) => setName(e.target.value)} required />
-              <Input label="University roll number" value={rollNo} onChange={(e) => setRollNo(e.target.value)} required />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <Input soft label="Full name" value={name} onChange={(e) => setName(e.target.value)} required />
+              <Input soft label="University roll number" value={rollNo} onChange={(e) => setRollNo(e.target.value)} required />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               <Select
+                soft
                 label="Branch"
                 hint="Used in eligibility filter"
                 value={branch}
@@ -130,6 +160,7 @@ export function StudentProfilePage() {
                 ))}
               </Select>
               <Select
+                soft
                 label="Year of study"
                 hint="Used in eligibility filter"
                 value={year}
@@ -142,8 +173,9 @@ export function StudentProfilePage() {
               </Select>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
               <Input
+                soft
                 label="CGPA (0 to 10)"
                 type="number"
                 step="0.01"
@@ -155,6 +187,7 @@ export function StudentProfilePage() {
                 placeholder="e.g. 8.20"
               />
               <Input
+                soft
                 label="Active backlogs"
                 type="number"
                 step="1"
@@ -165,6 +198,7 @@ export function StudentProfilePage() {
                 placeholder="e.g. 0"
               />
               <Input
+                soft
                 label="Hostel (optional)"
                 value={hostel}
                 onChange={(e) => setHostel(e.target.value)}
@@ -180,7 +214,7 @@ export function StudentProfilePage() {
             </p>
 
             {resumeFilename ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[10px] border border-[var(--border)] bg-[var(--bg)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-[14px] border border-[var(--border)] bg-[var(--surface-muted)]/45">
                 <div className="flex items-center gap-3 min-w-0">
                   <FileText className="w-5 h-5 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
@@ -206,7 +240,7 @@ export function StudentProfilePage() {
             ) : null}
 
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer min-h-[42px]">
+              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer min-h-[42px]">
                 <Upload className="w-4 h-4" aria-hidden="true" />
                 <span>{resumeFilename ? 'Replace PDF' : 'Select PDF resume'}</span>
                 <input
@@ -220,6 +254,7 @@ export function StudentProfilePage() {
             {uploadError ? <p role="alert" className="text-xs text-[var(--danger)]">{uploadError}</p> : null}
 
             <Input
+              soft
               label="Resume URL (optional)"
               value={resumeUrl}
               onChange={(e) => setResumeUrl(e.target.value)}
@@ -229,53 +264,17 @@ export function StudentProfilePage() {
           </div>
 
           {formError ? (
-            <p role="alert" className="flex items-start gap-2 text-sm text-[var(--danger)] bg-[var(--danger-bg)] border border-dashed border-[var(--danger)] rounded-[10px] px-3.5 py-2.5">
+            <p role="alert" className="flex items-start gap-2 text-sm text-[var(--danger)] bg-[var(--danger-bg)] border border-dashed border-[var(--danger)] rounded-[12px] px-4 py-3">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
               <span>{formError}</span>
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-[var(--border)]">
-            <Button type="submit">Save profile</Button>
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-[var(--border)]">
+            <Button type="submit" size="lg">Save profile</Button>
           </div>
         </form>
-
-        <aside className="lg:col-span-4 p-5 neu-panel-sm rounded-[14px] space-y-5">
-          <div className="space-y-2">
-            <h2 className="text-base font-semibold text-[var(--ink)]">Profile completeness</h2>
-            <p className="text-2xl font-semibold text-[var(--ink)] tabular-nums">{completeness}%</p>
-            <ProgressBar
-              value={completeness}
-              label="Profile completeness"
-              tone={completeness === 100 ? 'success' : 'accent'}
-            />
-          </div>
-
-          {missing.length > 0 ? (
-            <div className="space-y-2 pt-3 border-t border-[var(--border)]">
-              <p className="text-xs font-medium text-[var(--ink)]">Remaining required fields:</p>
-              <ul className="space-y-1 text-xs text-[var(--ink-muted)] list-disc list-inside">
-                {missing.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="text-xs text-[var(--success-ink)] pt-3 border-t border-[var(--border)]">
-              All required placement profile fields are complete.
-            </p>
-          )}
-
-          <div className="pt-3 border-t border-[var(--border)] space-y-1 text-xs text-[var(--ink-muted)]">
-            <p className="font-medium text-[var(--ink)]">One-time XP reward</p>
-            <p>
-              {profileXpAwarded
-                ? `+${XP_RULES.profileCompleted} XP already awarded for completing your profile. Repeated saves will not duplicate XP.`
-                : `Complete all 7 required fields and save once to earn +${XP_RULES.profileCompleted} XP.`}
-            </p>
-          </div>
-        </aside>
-      </div>
+      </SplitFormShell>
     </AppShell>
   );
 }

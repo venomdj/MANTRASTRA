@@ -208,20 +208,53 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   hint?: string;
   error?: string;
+  leftIcon?: ReactNode;
+  rightSlot?: ReactNode;
+  soft?: boolean;
 }
 
-export function Input({ label, hint, error, id, className = '', required, ...rest }: InputProps) {
+export function Input({
+  label,
+  hint,
+  error,
+  id,
+  className = '',
+  required,
+  leftIcon,
+  rightSlot,
+  soft = false,
+  ...rest
+}: InputProps) {
   const autoId = useId();
   const fieldId = id || autoId;
-  const control = (
+  const inputEl = (
     <input
       id={fieldId}
       required={required}
       aria-invalid={Boolean(error)}
-      className={`${controlBase} ${error ? 'border-[var(--danger)]' : ''} ${className}`}
+      className={`${controlBase} ${soft ? 'form-input-soft' : ''} ${leftIcon ? 'pl-11' : ''} ${rightSlot ? 'pr-20' : ''} ${error ? 'border-[var(--danger)]' : ''} ${className}`}
       {...rest}
     />
   );
+  const control =
+    leftIcon || rightSlot ? (
+      <div className="relative flex items-center">
+        {leftIcon ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 text-[var(--text-muted)] inline-flex items-center"
+          >
+            {leftIcon}
+          </span>
+        ) : null}
+        {inputEl}
+        {rightSlot ? (
+          <span className="absolute right-2.5 inline-flex items-center">{rightSlot}</span>
+        ) : null}
+      </div>
+    ) : (
+      inputEl
+    );
   if (!label) return control;
   return (
     <Field label={label} hint={hint} error={error} required={required} htmlFor={fieldId}>
@@ -234,6 +267,7 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   hint?: string;
   error?: string;
+  soft?: boolean;
 }
 
 export function Select({
@@ -243,6 +277,7 @@ export function Select({
   id,
   className = '',
   required,
+  soft = false,
   children,
   ...rest
 }: SelectProps) {
@@ -253,7 +288,7 @@ export function Select({
       id={fieldId}
       required={required}
       aria-invalid={Boolean(error)}
-      className={`${controlBase} ${error ? 'border-[var(--danger)]' : ''} ${className}`}
+      className={`${controlBase} ${soft ? 'form-input-soft' : ''} ${error ? 'border-[var(--danger)]' : ''} ${className}`}
       {...rest}
     >
       {children}
@@ -271,6 +306,7 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   hint?: string;
   error?: string;
+  soft?: boolean;
 }
 
 export function Textarea({
@@ -280,6 +316,7 @@ export function Textarea({
   id,
   className = '',
   required,
+  soft = false,
   rows = 3,
   ...rest
 }: TextareaProps) {
@@ -291,7 +328,7 @@ export function Textarea({
       rows={rows}
       required={required}
       aria-invalid={Boolean(error)}
-      className={`${controlBase} rounded-[14px] min-h-[88px] py-3 ${error ? 'border-[var(--danger)]' : ''} ${className}`}
+      className={`${controlBase} rounded-[14px] min-h-[88px] py-3 ${soft ? 'form-input-soft' : ''} ${error ? 'border-[var(--danger)]' : ''} ${className}`}
       {...rest}
     />
   );
@@ -601,11 +638,12 @@ export function SegmentedTabs<T extends string>({
 }) {
   const layoutGroupId = useId();
   const reduce = useReducedMotion();
+  const isGrid = /\bgrid\b/.test(className);
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`neu-inset-sm inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] ${className}`}
+      className={`neu-inset-sm ${isGrid ? 'items-center' : 'inline-flex flex-wrap items-center'} gap-1 p-1.5 rounded-full bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;

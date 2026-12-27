@@ -1097,3 +1097,184 @@ html.theme-wiping *::after {
   -webkit-text-fill-color: transparent !important;
   background-image: none !important;
 }
+
+/* =========================================================
+   Full-bleed Split-Panel Form Layout (theme-locked orbs)
+   Arctic Ice (day) · Black Sesame / Almond Foam / Melon Soda (night)
+   ========================================================= */
+.split-form-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--accent-soft) 32%, var(--border-subtle));
+  box-shadow:
+    0 24px 60px -22px rgba(11, 42, 61, 0.22),
+    0 6px 18px -6px rgba(11, 42, 61, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.dark .split-form-shell {
+  background: #1C1A19;
+  border-color: color-mix(in srgb, var(--accent-soft) 22%, rgba(242, 236, 225, 0.1));
+  box-shadow:
+    0 28px 70px -22px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(242, 236, 225, 0.08);
+}
+
+.split-form-hero {
+  position: relative;
+  overflow: hidden;
+  color: #F4FCFF;
+  background: linear-gradient(155deg, #104E6F 0%, #0E3C59 52%, #0B2A3D 100%);
+}
+
+.dark .split-form-hero {
+  color: #F2ECE1;
+  background: linear-gradient(155deg, #1D352B 0%, #17231E 48%, #141312 100%);
+}
+
+/* Layered sculpted 3D spheres matching the reference composition */
+.split-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.split-orb-main {
+  width: 122%;
+  aspect-ratio: 1 / 1;
+  left: -34%;
+  top: -18%;
+  background: radial-gradient(circle at 28% 26%, #4DB6D6 0%, #1E7EA0 38%, #104E6F 74%, #0B2A3D 100%);
+  box-shadow: 18px 20px 64px rgba(11, 42, 61, 0.42);
+}
+
+.dark .split-orb-main {
+  background: radial-gradient(circle at 28% 26%, #6AD6A3 0%, #3DAA7A 34%, #1B3529 72%, #141312 100%);
+  box-shadow: 18px 20px 68px rgba(0, 0, 0, 0.58);
+  opacity: 0.72;
+}
+
+.split-orb-lower-left {
+  width: 58%;
+  aspect-ratio: 1 / 1;
+  left: -22%;
+  bottom: -24%;
+  background: radial-gradient(circle at 36% 24%, #6FD0EC 0%, #1E7EA0 46%, #0B2A3D 100%);
+  box-shadow: 14px -10px 44px rgba(11, 42, 61, 0.34);
+}
+
+.dark .split-orb-lower-left {
+  background: radial-gradient(circle at 36% 24%, #6AD6A3 0%, #2E805C 48%, #141312 100%);
+  box-shadow: 14px -10px 48px rgba(0, 0, 0, 0.56);
+  opacity: 0.85;
+}
+
+.split-orb-float {
+  width: 34%;
+  aspect-ratio: 1 / 1;
+  right: 8%;
+  bottom: 4%;
+  background: radial-gradient(circle at 32% 28%, #A9E4F7 0%, #4DB6D6 28%, #1E7EA0 60%, #0B2A3D 100%);
+  box-shadow: -12px 18px 42px rgba(11, 42, 61, 0.42);
+}
+
+.dark .split-orb-float {
+  background: radial-gradient(circle at 32% 28%, #9DE8C4 0%, #6AD6A3 26%, #3DAA7A 58%, #1B3529 100%);
+  box-shadow: -12px 18px 46px rgba(0, 0, 0, 0.62);
+  opacity: 0.88;
+}
+
+.split-corner-orb {
+  display: none;
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  right: -68px;
+  bottom: -78px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle at 32% 28%, #4DB6D6 0%, #1E7EA0 48%, #104E6F 100%);
+  box-shadow: -10px -8px 34px rgba(11, 42, 61, 0.22);
+  opacity: 0.92;
+}
+
+@media (min-width: 768px) {
+  .split-corner-orb {
+    display: block;
+  }
+}
+
+.dark .split-corner-orb {
+  background: radial-gradient(circle at 32% 28%, #6AD6A3 0%, #3DAA7A 46%, #1B3529 100%);
+  box-shadow: -10px -8px 36px rgba(0, 0, 0, 0.55);
+  opacity: 0.82;
+}
+
+/* Soft filled input finish matching the reference split-panel aesthetic */
+.form-input-soft {
+  background: #E7F4FA !important;
+  border-color: color-mix(in srgb, var(--border-control) 42%, transparent) !important;
+  border-radius: 14px !important;
+  min-height: 48px !important;
+  box-shadow: inset 0 1px 2px rgba(11, 42, 61, 0.05);
+}
+
+.form-input-soft:focus {
+  background: #F4FCFF !important;
+  border-color: var(--focus-ring) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-soft) 30%, transparent);
+}
+
+.dark .form-input-soft {
+  background: #262320 !important;
+  border-color: rgba(242, 236, 225, 0.14) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.dark .form-input-soft:focus {
+  background: #312D29 !important;
+  border-color: var(--accent-soft) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-soft) 24%, transparent);
+}
+
+/* Authentic iOS / SF Pro system typography stack */
+.font-ios {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "CHAYAN Sans", sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Enlarged frosted glass feature tiles inside SplitFormShell left stage */
+.split-feature-tile {
+  position: relative;
+  border-radius: 18px;
+  padding: 15px 16px;
+  background: linear-gradient(145deg, rgba(244, 252, 255, 0.16) 0%, rgba(169, 228, 247, 0.08) 100%);
+  border: 1px solid rgba(244, 252, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 12px 26px -14px rgba(11, 42, 61, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease, border-color 0.24s ease;
+}
+
+.split-feature-tile:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(145deg, rgba(244, 252, 255, 0.24) 0%, rgba(169, 228, 247, 0.12) 100%);
+  border-color: rgba(244, 252, 255, 0.42);
+}
+
+.dark .split-feature-tile {
+  background: linear-gradient(145deg, rgba(242, 236, 225, 0.1) 0%, rgba(106, 214, 163, 0.06) 100%);
+  border-color: rgba(242, 236, 225, 0.18);
+  box-shadow:
+    0 14px 28px -14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(242, 236, 225, 0.14);
+}
+
+.dark .split-feature-tile:hover {
+  background: linear-gradient(145deg, rgba(242, 236, 225, 0.15) 0%, rgba(106, 214, 163, 0.11) 100%);
+  border-color: rgba(106, 214, 163, 0.36);
+}

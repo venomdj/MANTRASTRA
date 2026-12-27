@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { CheckCircle2, Download, Search, XCircle } from 'lucide-react';
 import { AppShell, BackLink } from '../../components/layout/AppShell';
+import { SplitFormShell } from '../../components/ui/SplitFormShell';
 import {
   Button,
   ConfirmDialog,
@@ -447,74 +448,78 @@ export function AdminNewDrivePage() {
   return (
     <AppShell>
       <BackLink to="/admin/drives" label="Back to drives" />
-      <PageHeader
-        title="Create placement drive"
-        description="Publishing automatically calculates the eligible student list and generates in-app demo notices."
-      />
-      <form onSubmit={handleSubmit} className="max-w-3xl p-6 neu-panel-sm rounded-[14px] space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Select label="Company" value={companyId} onChange={(e) => setCompanyId(e.target.value)} required>
-            {state.companies.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.verification_status})</option>)}
-          </Select>
-          <Input label="Role title" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} required />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <Input label="Package (LPA)" type="number" step="0.1" value={pkg} onChange={(e) => setPkg(e.target.value)} required />
-          <Input label="Min CGPA" type="number" step="0.1" min="0" max="10" value={minCgpa} onChange={(e) => setMinCgpa(e.target.value)} required />
-          <Input label="Max backlogs" type="number" step="1" min="0" value={maxBacklogs} onChange={(e) => setMaxBacklogs(e.target.value)} required />
-          <Input label="Deadline" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} required />
-        </div>
-        <div className="space-y-2">
-          <span className="text-sm font-medium text-[var(--ink)] block">Eligible branches</span>
-          <div className="flex flex-wrap gap-2">
-            {BRANCHES.map((b) => (
-              <button
-                key={b}
-                type="button"
-                aria-pressed={branches.includes(b)}
-                onClick={() => toggleBranch(b)}
-                className={`px-3 py-1.5 rounded-[8px] text-xs font-medium border cursor-pointer min-h-[36px] ${
-                  branches.includes(b)
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
-                    : 'bg-[var(--bg)] text-[var(--ink)] border-[var(--border-strong)]'
-                }`}
-              >
-                {b}
-              </button>
-            ))}
+      <SplitFormShell
+        variant="portal"
+        eyebrow="Admin / T&P Drive"
+        welcomeTitle="NEW DRIVE"
+        welcomeSubtitle="ELIGIBILITY & PUBLICATION"
+        welcomeDescription="Publishing immediately runs the 4-condition eligibility engine across all 30 student records and dispatches targeted in-app notices."
+      >
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <Select soft label="Company" value={companyId} onChange={(e) => setCompanyId(e.target.value)} required>
+              {state.companies.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.verification_status})</option>)}
+            </Select>
+            <Input soft label="Role title" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} required />
           </div>
-        </div>
-        <div className="space-y-2">
-          <span className="text-sm font-medium text-[var(--ink)] block">Eligible years</span>
-          <div className="flex flex-wrap gap-2">
-            {YEARS.map((y) => (
-              <button
-                key={y}
-                type="button"
-                aria-pressed={years.includes(y)}
-                onClick={() => toggleYear(y)}
-                className={`px-3.5 py-1.5 rounded-[8px] text-xs font-medium border cursor-pointer min-h-[36px] ${
-                  years.includes(y)
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
-                    : 'bg-[var(--bg)] text-[var(--ink)] border-[var(--border-strong)]'
-                }`}
-              >
-                Year {y}
-              </button>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <Input soft label="Package (LPA)" type="number" step="0.1" value={pkg} onChange={(e) => setPkg(e.target.value)} required />
+            <Input soft label="Min CGPA" type="number" step="0.1" min="0" max="10" value={minCgpa} onChange={(e) => setMinCgpa(e.target.value)} required />
+            <Input soft label="Max backlogs" type="number" step="1" min="0" value={maxBacklogs} onChange={(e) => setMaxBacklogs(e.target.value)} required />
+            <Input soft label="Deadline" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} required />
           </div>
-        </div>
-        <Textarea label="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
-        <label className="flex items-center gap-2.5 text-sm text-[var(--ink)] cursor-pointer">
-          <input type="checkbox" checked={publishNow} onChange={(e) => setPublishNow(e.target.checked)} className="w-4 h-4 accent-[var(--accent)]" />
-          Publish immediately and notify eligible students (demo)
-        </label>
-        {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
-        <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--border)]">
-          <Button variant="secondary" onClick={() => navigate('/admin/drives')}>Cancel</Button>
-          <Button type="submit">{publishNow ? 'Create & publish drive' : 'Save as Approved'}</Button>
-        </div>
-      </form>
+          <div className="space-y-2">
+            <span className="text-sm font-medium text-[var(--ink)] block">Eligible branches</span>
+            <div className="flex flex-wrap gap-2">
+              {BRANCHES.map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  aria-pressed={branches.includes(b)}
+                  onClick={() => toggleBranch(b)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer min-h-[36px] transition-colors ${
+                    branches.includes(b)
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                      : 'bg-[var(--bg-surface)] text-[var(--ink)] border-[var(--border-strong)] hover:bg-[var(--surface-muted)]'
+                  }`}
+                >
+                  {b}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <span className="text-sm font-medium text-[var(--ink)] block">Eligible years</span>
+            <div className="flex flex-wrap gap-2">
+              {YEARS.map((y) => (
+                <button
+                  key={y}
+                  type="button"
+                  aria-pressed={years.includes(y)}
+                  onClick={() => toggleYear(y)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-medium border cursor-pointer min-h-[36px] transition-colors ${
+                    years.includes(y)
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                      : 'bg-[var(--bg-surface)] text-[var(--ink)] border-[var(--border-strong)] hover:bg-[var(--surface-muted)]'
+                  }`}
+                >
+                  Year {y}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Textarea soft label="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
+          <label className="flex items-center gap-2.5 text-sm text-[var(--ink)] cursor-pointer">
+            <input type="checkbox" checked={publishNow} onChange={(e) => setPublishNow(e.target.checked)} className="w-4 h-4 accent-[var(--accent)]" />
+            Publish immediately and notify eligible students (demo)
+          </label>
+          {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+          <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border)]">
+            <Button variant="secondary" onClick={() => navigate('/admin/drives')}>Cancel</Button>
+            <Button type="submit">{publishNow ? 'Create & publish drive' : 'Save as Approved'}</Button>
+          </div>
+        </form>
+      </SplitFormShell>
     </AppShell>
   );
 }

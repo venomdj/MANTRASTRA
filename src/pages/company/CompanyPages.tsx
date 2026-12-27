@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { AlertTriangle, Building2, FileText, Search, Upload } from 'lucide-react';
 import { AppShell, BackLink } from '../../components/layout/AppShell';
+import { SplitFormShell } from '../../components/ui/SplitFormShell';
 import {
   Button,
   Dialog,
@@ -220,43 +221,50 @@ export function CompanyProfilePage() {
         </div>
       ) : null}
 
-      <form
-        onSubmit={handleSave}
-        className="neu-panel max-w-3xl p-6 rounded-[14px] space-y-5"
+      <SplitFormShell
+        variant="portal"
+        eyebrow="Organisation Profile"
+        welcomeTitle="COMPANY"
+        welcomeSubtitle={currentCompany.verification_status}
+        welcomeDescription="Keep your recruiter profile, signatory contact details, and hiring description up to date for MMMUT T&P verification."
+        formTitle="Company details"
+        formSubtitle="Changes apply immediately across your submitted drives in local demo mode."
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="Company name" value={name} onChange={(e) => setName(e.target.value)} required />
-          <Input label="Industry / category" value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="e.g. Software & Cloud" />
-        </div>
-        <Textarea label="Company description" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} required />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="Website" type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://company.example" />
-          <Input label="Location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Bengaluru / Noida" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[var(--border)]">
-          <Input label="Authorised contact" value={contactName} onChange={(e) => setContactName(e.target.value)} required />
-          <Input label="Designation" value={contactDesignation} onChange={(e) => setContactDesignation(e.target.value)} required />
-          <Input label="Work email" type="email" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} required />
-        </div>
-
-        <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Building2 className="w-5 h-5 text-[var(--ink-muted)]" aria-hidden="true" />
-            <span className="text-xs text-[var(--ink-muted)]">
-              {logoFilename ? `Selected local logo: ${logoFilename}` : 'Optional logo (local demo preview only)'}
-            </span>
+        <form onSubmit={handleSave} className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <Input soft label="Company name" value={name} onChange={(e) => setName(e.target.value)} required />
+            <Input soft label="Industry / category" value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="e.g. Software & Cloud" />
           </div>
-          <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg)] text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer min-h-[38px]">
-            <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-            Choose logo
-            <input type="file" accept="image/*" className="sr-only" onChange={handleLogo} />
-          </label>
-        </div>
+          <Textarea soft label="Company description" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} required />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            <Input soft label="Website" type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://company.example" />
+            <Input soft label="Location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Bengaluru / Noida" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 pt-4 border-t border-[var(--border)]">
+            <Input soft label="Authorised contact" value={contactName} onChange={(e) => setContactName(e.target.value)} required />
+            <Input soft label="Designation" value={contactDesignation} onChange={(e) => setContactDesignation(e.target.value)} required />
+            <Input soft label="Work email" type="email" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} required />
+          </div>
 
-        <div className="flex justify-end pt-3 border-t border-[var(--border)]">
-          <Button type="submit">Save company profile</Button>
-        </div>
-      </form>
+          <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Building2 className="w-5 h-5 text-[var(--ink-muted)]" aria-hidden="true" />
+              <span className="text-xs text-[var(--ink-muted)]">
+                {logoFilename ? `Selected local logo: ${logoFilename}` : 'Optional logo (local demo preview only)'}
+              </span>
+            </div>
+            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer min-h-[38px]">
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+              Choose logo
+              <input type="file" accept="image/*" className="sr-only" onChange={handleLogo} />
+            </label>
+          </div>
+
+          <div className="flex justify-end pt-3 border-t border-[var(--border)]">
+            <Button type="submit">Save company profile</Button>
+          </div>
+        </form>
+      </SplitFormShell>
     </AppShell>
   );
 }
@@ -396,76 +404,86 @@ export function CompanyNewDrivePage() {
           action={<Button variant="secondary" onClick={() => navigate('/company/profile')}>Return to profile</Button>}
         />
       ) : (
-        <form onSubmit={handleSubmit} className="max-w-3xl p-6 neu-panel-sm rounded-[14px] space-y-5" noValidate>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input label="Role title" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} required placeholder="e.g. Cloud Platform Associate" />
-            <Input label="Package (LPA)" type="number" step="0.1" min="0" value={pkg} onChange={(e) => setPkg(e.target.value)} required />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Input label="Minimum CGPA" type="number" step="0.1" min="0" max="10" value={minCgpa} onChange={(e) => setMinCgpa(e.target.value)} required />
-            <Input label="Max active backlogs" type="number" step="1" min="0" value={maxBacklogs} onChange={(e) => setMaxBacklogs(e.target.value)} required />
-            <Input label="Application deadline" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} required />
-          </div>
-          <Input label="Location" value={location} onChange={(e) => setLocation(e.target.value)} />
-
-          <div className="space-y-2">
-            <span className="text-sm font-medium text-[var(--ink)] block">Eligible branches</span>
-            <div className="flex flex-wrap gap-2">
-              {BRANCHES.map((b) => {
-                const active = branches.includes(b);
-                return (
-                  <button
-                    key={b}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleBranch(b)}
-                    className={`px-3 py-1.5 rounded-[8px] text-xs font-medium border cursor-pointer min-h-[36px] transition-colors ${
-                      active
-                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
-                        : 'bg-[var(--bg)] text-[var(--ink)] border-[var(--border-strong)] hover:bg-[var(--surface-muted)]'
-                    }`}
-                  >
-                    {b}
-                  </button>
-                );
-              })}
+        <SplitFormShell
+          variant="portal"
+          eyebrow="Recruiter Drive Request"
+          welcomeTitle="NEW ROLE"
+          welcomeSubtitle="SUBMIT FOR T&P REVIEW"
+          welcomeDescription="Define eligibility criteria clearly up front so CHAYAN notifies only matching MMMUT students once approved and published."
+          formTitle="Submit drive request"
+          formSubtitle="Requests stay in Pending review until Admin/T&P verifies and publishes the drive."
+        >
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <Input soft label="Role title" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} required placeholder="e.g. Cloud Platform Associate" />
+              <Input soft label="Package (LPA)" type="number" step="0.1" min="0" value={pkg} onChange={(e) => setPkg(e.target.value)} required />
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <span className="text-sm font-medium text-[var(--ink)] block">Eligible years</span>
-            <div className="flex flex-wrap gap-2">
-              {YEARS.map((y) => {
-                const active = years.includes(y);
-                return (
-                  <button
-                    key={y}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleYear(y)}
-                    className={`px-3.5 py-1.5 rounded-[8px] text-xs font-medium border cursor-pointer min-h-[36px] transition-colors ${
-                      active
-                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
-                        : 'bg-[var(--bg)] text-[var(--ink)] border-[var(--border-strong)] hover:bg-[var(--surface-muted)]'
-                    }`}
-                  >
-                    Year {y}
-                  </button>
-                );
-              })}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+              <Input soft label="Minimum CGPA" type="number" step="0.1" min="0" max="10" value={minCgpa} onChange={(e) => setMinCgpa(e.target.value)} required />
+              <Input soft label="Max active backlogs" type="number" step="1" min="0" value={maxBacklogs} onChange={(e) => setMaxBacklogs(e.target.value)} required />
+              <Input soft label="Application deadline" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} required />
             </div>
-          </div>
+            <Input soft label="Location" value={location} onChange={(e) => setLocation(e.target.value)} />
 
-          <Textarea label="Role description / job summary" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} required />
-          <Textarea label="Additional instructions (optional)" value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={2} />
+            <div className="space-y-2">
+              <span className="text-sm font-medium text-[var(--ink)] block">Eligible branches</span>
+              <div className="flex flex-wrap gap-2">
+                {BRANCHES.map((b) => {
+                  const active = branches.includes(b);
+                  return (
+                    <button
+                      key={b}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleBranch(b)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer min-h-[36px] transition-colors ${
+                        active
+                          ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                          : 'bg-[var(--bg-surface)] text-[var(--ink)] border-[var(--border-strong)] hover:bg-[var(--surface-muted)]'
+                      }`}
+                    >
+                      {b}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-          {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+            <div className="space-y-2">
+              <span className="text-sm font-medium text-[var(--ink)] block">Eligible years</span>
+              <div className="flex flex-wrap gap-2">
+                {YEARS.map((y) => {
+                  const active = years.includes(y);
+                  return (
+                    <button
+                      key={y}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleYear(y)}
+                      className={`px-4 py-1.5 rounded-full text-xs font-medium border cursor-pointer min-h-[36px] transition-colors ${
+                        active
+                          ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+                          : 'bg-[var(--bg-surface)] text-[var(--ink)] border-[var(--border-strong)] hover:bg-[var(--surface-muted)]'
+                      }`}
+                    >
+                      Year {y}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--border)]">
-            <Button variant="secondary" onClick={() => navigate('/company/drives')}>Cancel</Button>
-            <Button type="submit">Submit for Admin/T&amp;P review</Button>
-          </div>
-        </form>
+            <Textarea soft label="Role description / job summary" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} required />
+            <Textarea soft label="Additional instructions (optional)" value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={2} />
+
+            {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border)]">
+              <Button variant="secondary" onClick={() => navigate('/company/drives')}>Cancel</Button>
+              <Button type="submit">Submit for Admin/T&amp;P review</Button>
+            </div>
+          </form>
+        </SplitFormShell>
       )}
     </AppShell>
   );
