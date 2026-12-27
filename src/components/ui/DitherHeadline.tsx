@@ -180,11 +180,11 @@ export function DitherHeadline({ children, className = '' }: { children: ReactNo
       raf = 0;
       const steps = Math.max(1, Math.min(3, Math.round((now - (last || now)) / 16.7)));
       last = now;
-      const t = Math.min(1, (now - start) / 1050);
-      const ease = Math.pow(1 - t, 4);
-      const slide = ease * window.innerWidth * 0.38;
-      const rise = ease * 20;
-      const subAlpha = Math.max(0, Math.min(1, (t - 0.14) / 0.86));
+      const t = Math.min(1, (now - start) / 820);
+      const ease = Math.pow(1 - t, 3.6);
+      const slide = ease * window.innerWidth * 0.34;
+      const rise = ease * 28;
+      const subAlpha = Math.max(0, Math.min(1, (t - 0.08) / 0.92));
       const hit = now < hitUntil;
       let moving = t < 1 || hit;
       ctx.clearRect(0, 0, cv.width, cv.height);

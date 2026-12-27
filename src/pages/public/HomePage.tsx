@@ -4,7 +4,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { PublicLayout } from '../../components/layout/PublicLayout';
 import { Button } from '../../components/ui/Primitives';
+import { DitherBackdrop } from '../../components/ui/DitherBackdrop';
 import { DitherHeadline } from '../../components/ui/DitherHeadline';
+import { HeroBranchTrigger } from '../../components/ui/HeroBranchTrigger';
 import {
   CHAYAN_EASE,
   CHAYAN_RUBBER,
@@ -143,12 +145,10 @@ export function HomePage() {
       <ChapterJumper />
       {/* 1. Centered full-viewspace editorial hero */}
       <section className="relative overflow-hidden bg-[var(--bg-canvas)]">
-        <img
+        <DitherBackdrop
           src="/images/mmmut-hero.jpg"
-          alt=""
-          aria-hidden="true"
-          fetchPriority="high"
-          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[center_58%] opacity-[0.26] dark:opacity-[0.22] saturate-[0.82]"
+          objectPositionY={0.58}
+          className="opacity-[0.26] dark:opacity-[0.22] saturate-[0.82]"
         />
         <div
           aria-hidden="true"
@@ -159,7 +159,7 @@ export function HomePage() {
           }}
         />
         <div className="hero-ambient" aria-hidden="true" />
-        <div className="relative z-10 w-full min-h-[calc(100svh-112px)] px-4 sm:px-6 lg:px-10 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
+        <div className="relative z-10 w-full min-h-[calc(100svh-112px)] px-4 sm:px-6 lg:px-10 pt-20 pb-36 sm:pt-24 sm:pb-44 flex flex-col items-center justify-center text-center">
           <RubberbandScroll intensity={0.85} className="w-full flex flex-col items-center gap-8 sm:gap-10">
             <DitherHeadline className="flex flex-col items-center gap-8 sm:gap-10">
               <h1 className="w-full max-w-[16ch] sm:max-w-none mx-auto text-[clamp(2.85rem,7.6vw,7.25rem)] font-semibold tracking-[-0.038em] leading-[0.98] text-[var(--text-primary)] text-balance overflow-hidden pb-[0.06em]">
@@ -181,19 +181,12 @@ export function HomePage() {
             </DitherHeadline>
 
             <motion.div
-              initial={reduce ? false : { opacity: 0, y: 16, scale: 0.96 }}
+              initial={reduce ? false : { opacity: 0, y: 26, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.72, delay: 0.48, ease: CHAYAN_EASE }}
+              transition={{ duration: 0.56, delay: 0.18, ease: CHAYAN_EASE }}
               className="pt-2 flex justify-center"
             >
-              <Button
-                size="lg"
-                variant="primary"
-                className="px-11 py-4 text-[17px] min-h-14 shadow-[var(--surface-shadow)]"
-                onClick={() => navigate('/signup')}
-              >
-                Get started
-              </Button>
+              <HeroBranchTrigger />
             </motion.div>
           </RubberbandScroll>
         </div>

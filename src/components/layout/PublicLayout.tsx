@@ -61,6 +61,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const { session } = useApp();
+  const reduce = useReducedMotion();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -137,9 +138,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
       {/* Floating thick liquid-glass header bar spanning full viewport width */}
       <div className="sticky top-3 z-40 px-2 sm:px-4 lg:px-5 pointer-events-none">
-        <header
+        <motion.header
           data-scrolled={isScrolled ? 'true' : 'false'}
           onPointerMove={handleNavPointerMove}
+          initial={reduce ? false : { opacity: 0, y: -16, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.48, ease: CHAYAN_EASE }}
           className="floating-nav pointer-events-auto w-full rounded-[22px] px-4 sm:px-6 lg:px-8"
         >
           <div className="relative z-10 h-[72px] sm:h-[80px] flex items-center justify-between gap-4">
@@ -295,7 +299,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               </motion.div>
             ) : null}
           </AnimatePresence>
-        </header>
+        </motion.header>
       </div>
 
       <main className="flex-1">
