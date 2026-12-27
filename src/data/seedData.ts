@@ -183,6 +183,28 @@ export const SEED_DRIVES: Drive[] = [
     ],
     is_demo: true,
   },
+  {
+    id: 'drv-06',
+    company_id: 'cmp-01',
+    role_title: 'Associate Platform Engineer',
+    package: 10.0,
+    min_cgpa: 7.0,
+    max_backlogs: 0,
+    branches: ['Computer Science', 'Information Technology', 'Electronics & Comm.'],
+    years: [4],
+    deadline: '2027-02-15',
+    status: 'Published',
+    location: 'Noida (Hybrid)',
+    description: 'Sample demo role: build and maintain internal developer tools and service APIs.',
+    preparation_notes: 'Revise data structures, operating system basics and SQL.',
+    additional_instructions: 'Demo data. Shortlisted candidates are notified through T&P notices.',
+    created_at: '2026-12-20T09:00:00Z',
+    published_at: '2026-12-22T11:00:00Z',
+    history: [
+      { id: 'dh-06', label: 'Published to eligible students', actor_role: 'admin', actor_name: 'Dr. Arvind Tripathi', created_at: '2026-12-22T11:00:00Z' },
+    ],
+    is_demo: true,
+  },
 ];
 
 interface StudentSeedTuple {

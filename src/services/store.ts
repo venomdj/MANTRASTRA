@@ -53,7 +53,7 @@ import type {
   UserRole,
 } from '../domain/types';
 
-const STORE_KEY = 'chayan_demo_store_v1';
+const STORE_KEY = 'chayan_demo_store_v2';
 const SESSION_KEY = 'chayan_demo_session_v1';
 
 function uid(prefix: string): string {
@@ -906,7 +906,7 @@ export const adminService = {
 
   publishDrive(state: StoreState, driveId: string): StoreState {
     const drive = state.drives.find((d) => d.id === driveId);
-    if (!drive) return state;
+    if (!drive || drive.status === 'Published') return state; // no duplicate notices
     const company = state.companies.find((c) => c.id === drive.company_id);
     const ts = nowIso();
 
@@ -1112,6 +1112,7 @@ export const adminService = {
               ...a,
               shortlisted_by_admin: nextShortlist,
               status: nextShortlist && (a.status === 'Submitted' || a.status === 'Under Review') ? 'Shortlisted' : a.status,
+              next_step: nextShortlist && (a.status === 'Submitted' || a.status === 'Under Review') ? 'Shortlisted by T&P. Await the next round notice.' : a.next_step,
               updated_at: ts,
             }
           : a

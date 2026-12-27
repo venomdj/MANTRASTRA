@@ -5,7 +5,6 @@ import { ArrowUpRight } from 'lucide-react';
 import { PublicLayout } from '../../components/layout/PublicLayout';
 import { Button } from '../../components/ui/Primitives';
 import { DitherHeadline } from '../../components/ui/DitherHeadline';
-import { VenomButton } from '../../components/ui/VenomButton';
 import {
   CHAYAN_EASE,
   CHAYAN_RUBBER,
@@ -162,29 +161,24 @@ export function HomePage() {
         <div className="hero-ambient" aria-hidden="true" />
         <div className="relative z-10 w-full min-h-[calc(100svh-112px)] px-4 sm:px-6 lg:px-10 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
           <RubberbandScroll intensity={0.85} className="w-full flex flex-col items-center gap-8 sm:gap-10">
-            <DitherHeadline>
-            <h1 className="w-full max-w-[16ch] sm:max-w-none mx-auto text-[clamp(2.85rem,7.6vw,7.25rem)] font-semibold tracking-[-0.038em] leading-[0.98] text-[var(--text-primary)] text-balance overflow-hidden pb-[0.06em]">
-              <span className="block">
-                Campus{' '}
-                <span className="hero-accent-gradient inline-block pb-[0.06em] -mb-[0.06em]">
-                  placements
+            <DitherHeadline className="flex flex-col items-center gap-8 sm:gap-10">
+              <h1 className="w-full max-w-[16ch] sm:max-w-none mx-auto text-[clamp(2.85rem,7.6vw,7.25rem)] font-semibold tracking-[-0.038em] leading-[0.98] text-[var(--text-primary)] text-balance overflow-hidden pb-[0.06em]">
+                <span className="block">
+                  Campus{' '}
+                  <span className="hero-accent-gradient inline-block pb-[0.06em] -mb-[0.06em]">
+                    placements
+                  </span>
+                  ,
                 </span>
-                ,
-              </span>
-              <span className="block">
-                structured for clarity.
-              </span>
-            </h1>
-            </DitherHeadline>
+                <span className="block">
+                  structured for clarity.
+                </span>
+              </h1>
 
-            <motion.p
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.78, delay: 0.36, ease: CHAYAN_EASE }}
-              className="text-lg sm:text-xl lg:text-[22px] text-[var(--text-muted)] leading-relaxed max-w-[64ch] mx-auto"
-            >
-              Discover every drive you qualify for, see exactly why any rule failed, prepare with a transparent readiness score, and coordinate campus rounds in one workspace for MMMUT.
-            </motion.p>
+              <p className="text-lg sm:text-xl lg:text-[22px] text-[var(--text-muted)] leading-relaxed max-w-[64ch] mx-auto">
+                Discover every drive you qualify for, see exactly why any rule failed, prepare with a transparent readiness score, and coordinate campus rounds in one workspace for MMMUT.
+              </p>
+            </DitherHeadline>
 
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 16, scale: 0.96 }}
@@ -192,7 +186,14 @@ export function HomePage() {
               transition={{ duration: 0.72, delay: 0.48, ease: CHAYAN_EASE }}
               className="pt-2 flex justify-center"
             >
-              <VenomButton onClick={() => navigate('/signup')}>Get started</VenomButton>
+              <Button
+                size="lg"
+                variant="primary"
+                className="px-11 py-4 text-[17px] min-h-14 shadow-[var(--surface-shadow)]"
+                onClick={() => navigate('/signup')}
+              >
+                Get started
+              </Button>
             </motion.div>
           </RubberbandScroll>
         </div>

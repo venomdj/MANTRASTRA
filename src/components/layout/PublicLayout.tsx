@@ -38,7 +38,7 @@ export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
         transition={reduce ? { duration: 0 } : CHAYAN_RUBBER}
         className="inline-flex [grid-area:1/1]"
       >
-        {isDark ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
+        {isDark ? <Moon className="w-3.5 h-3.5" aria-hidden="true" /> : <Sun className="w-3.5 h-3.5" aria-hidden="true" />}
       </motion.span>
       </AnimatePresence>
       </span>
@@ -145,10 +145,21 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div className="relative z-10 h-[72px] sm:h-[80px] flex items-center justify-between gap-4">
             <Link
               to="/"
-              className="inline-flex items-center whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 pl-0.5"
+              className="inline-flex items-center shrink-0 transition-opacity hover:opacity-85 pl-0.5"
               aria-label="CHAYAN home"
             >
-              <ChayanWordmark />
+              <img
+                src="/images/chayan-logo-light.png"
+                alt="CHAYAN"
+                className="h-10 sm:h-11 w-auto object-contain dark:hidden select-none"
+                draggable={false}
+              />
+              <img
+                src="/images/chayan-logo-dark.png"
+                alt="CHAYAN"
+                className="h-10 sm:h-11 w-auto object-contain hidden dark:block select-none"
+                draggable={false}
+              />
             </Link>
 
             {/* Primary nav with spread spacing & convex bulged-out sliding pill (visible lg+) */}
